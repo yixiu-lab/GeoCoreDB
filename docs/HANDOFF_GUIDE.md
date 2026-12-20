@@ -29,7 +29,7 @@ uvicorn server:app --host 127.0.0.1 --port 8000
 
 ## 2. 必须遵守的 5 条开发铁律
 
-1. **基准结构与域隔离**：严禁删除、重命名、合并 [oracle_schema.sql](file:///d:/a学习学习吧/课程/空间数据库/课程ppt原始资料/实验/oracle_schema.sql) 和 [xiu_platform_schema.sql](file:///d:/a学习学习吧/课程/空间数据库/课程ppt原始资料/实验/xiu_platform_schema.sql) 中的 **22 张表 + 1 视图 + 1 序列**；`S2_OPC_COMPANY` 与 `XIU_COMPANY` 严格隔离。
+1. **基准结构与域隔离**：严禁删除、重命名、合并 [oracle_schema.sql](../oracle_schema.sql) 和 [xiu_platform_schema.sql](../xiu_platform_schema.sql) 中的 **22 张表 + 1 视图 + 1 序列**；`S2_OPC_COMPANY` 与 `XIU_COMPANY` 严格隔离。
 2. **纯自主内核**：存储、缓冲池、索引、查询优化与计算几何**严禁使用** `sqlite3`、`sqlalchemy`、`duckdb`、`pandas`、`shapely`、`geopandas` 等外部库，仅允许 Python 标准库。
 3. **文件零冲突边界**：严格按下方目录分工修改代码，避免同时修改同一核心文件导致合并冲突。
 4. **同台可对比**：新增算法（如 `LRU-K`、`R*-Tree`、`CBO`）时保留原算法作为对照组，通过参数切换实现同台对比。
@@ -68,7 +68,7 @@ uvicorn server:app --host 127.0.0.1 --port 8000
 ## 4. 接口契约与合并流程
 
 1. **接口约定**：若同学 A 在内核新增了可切换参数（如缓冲池策略 `eviction_policy`、R-Tree 建树模式 `split_strategy`），在 `GeoCoreDB` 门面方法保留默认值即可，确保同学 B 的 `server.py` 与前端调用无缝兼容。
-2. **数据压测建议**：可复制 `data/seed_database.py` 生成 2,000+ 点位 / 10,000+ 订单的压测数据集，将优化前后的耗时（ms）、剪枝率、缓存命中率更新至 [docs/ALGORITHMS_REPORT.md](file:///d:/a学习学习吧/课程/空间数据库/课程ppt原始资料/实验/docs/ALGORITHMS_REPORT.md)。
+2. **数据压测建议**：可复制 `data/seed_database.py` 生成 2,000+ 点位 / 10,000+ 订单的压测数据集，将优化前后的耗时（ms）、剪枝率、缓存命中率更新至 [ALGORITHMS_REPORT.md](ALGORITHMS_REPORT.md)。
 3. **提交流程**：
    ```bash
    python tests/test_geocoredb.py
