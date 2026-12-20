@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.wal
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+
+# 课程本地资料与实验一遗留文件（不纳入 GeoCoreDB 代码库）
+*.pptx
+*.docx
+data_var.txt
+index_var.idx
+interface2.py
+Oracle_connection.py
