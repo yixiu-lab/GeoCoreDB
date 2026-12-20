@@ -104,4 +104,15 @@ flowchart TD
 | :--- | :--- | :--- |
 | **R-Tree 缓冲区检索 (`radius=0.08°`)** | 平均 MBR 剪枝率 | **`77.09%`**（命中 4 家企业、3 位客户） |
 | **跨区越界订单审计 (`S2_AI_ORDER` vs `S2_PRODUCT_AREA`)** | 审计总订单 / 合规 / 越界 | **`65` 条总订单 / `60` 条合规 / `5` 条越界异常** |
-| **自动化测试套件 (`tests/test_geocoredb.py`)** | 全部 12 项核心用例 | **`12/12` 全部通过 (`0.493s`)** |
+| **自动化测试套件 (`tests/test_*.py`)** | 全内核 + 同学A存储/索引/空间 + 高阶算法 | **`49/49` 全部通过 (`7.044s`)** |
+
+---
+
+## 7. 全栈算法总览矩阵（合并升级后）
+
+| 子系统 | 已实现的自主算法（零外部黑盒库） | 所在模块 |
+| :--- | :--- | :--- |
+| **存储与缓冲池** | 4KB Slotted-Page、Compaction、FSM、WAL、CRC32、**LRU / Clock-Sweep / LRU-K（含 Ghost 历史）**、单文件索引页持久化与故障恢复 | `geocoredb/storage/` |
+| **索引结构（4大类）** | **B+ 树**（分裂/借位合并/根收缩/平衡批量建树）、**FNV-1a 动态散列**（自动 Rehashing）、**R-Tree**（Quadratic Split / **R\*-Tree 强制重插** / **STR 批量打包** / CondenseTree 删除 / 分支限界 KNN）、**QuadTree 四叉树** | `geocoredb/index/` |
+| **查询优化与执行** | **RBO 规则优化器**、**CBO 代价优化器**（等宽直方图 + 选择率估算 + 多表连接重排）、**火山模型流水线**（`LIMIT` 早停）、**Hash / Sort-Merge / Index-NL 三连接**、**Semi-Join 子查询去相关**、**双模式视图引擎**、**`CASE WHEN` 与 `ROW_NUMBER / RANK / DENSE_RANK` 窗口函数** | `geocoredb/query/` |
+| **计算几何与空间分析** | 射线法、MBR+跨立、鞋带面积/质心（含孔洞）、Andrew 凸包、**DE-9IM 九交矩阵**、**Minkowski 真实缓冲区**、**Haversine 球面距离**、**Douglas-Peucker 线简化**、**Morton Z-Order / Hilbert 空间填充曲线**、**Voronoi 泰森多边形**、**Bowyer-Watson Delaunay 三角剖分**、**DBSCAN 密度聚类**、**K-Means++ 选址聚类**、**Dijkstra vs A\* 最短路径** | `geocoredb/spatial/` |

@@ -93,6 +93,20 @@ class IsNullExpr(Expr):
 
 
 @dataclass
+class CaseWhenExpr(Expr):
+    whens: List[Tuple[Expr, Expr]]
+    else_expr: Optional[Expr] = None
+
+
+@dataclass
+class WindowFuncExpr(Expr):
+    func_name: str  # ROW_NUMBER, RANK, DENSE_RANK
+    args: List[Expr]
+    partition_by: List[Expr] = field(default_factory=list)
+    order_by: List[OrderByItem] = field(default_factory=list)
+
+
+@dataclass
 class SelectItem:
     expr: Expr
     alias: Optional[str] = None
@@ -170,7 +184,8 @@ KEYWORDS = {
     "AND", "OR", "NOT", "IN", "EXISTS", "BETWEEN", "LIKE", "IS", "NULL",
     "GROUP", "BY", "HAVING", "ORDER", "ASC", "DESC", "LIMIT", "AS",
     "UNION", "ALL", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE",
-    "DATE", "TRUE", "FALSE",
+    "DATE", "TRUE", "FALSE", "CASE", "WHEN", "THEN", "ELSE", "END",
+    "OVER", "PARTITION",
 }
 
 
@@ -542,6 +557,8 @@ class _Parser:
             return LiteralExpr(t.value[1:-1].replace("''", "'"))
 
         if t.kind == "KW":
+            if t.value == "CASE":
+                return self._parse_case_when()
             if t.value == "NULL":
                 self.advance()
                 return LiteralExpr(None)
@@ -569,10 +586,48 @@ class _Parser:
                 return ColumnRefExpr(name.upper(), sub_name.upper())
             if self.match_op("("):
                 args = self._parse_arg_list()
+                if self.match_kw("OVER"):
+                    return self._parse_window_over(name.upper(), args)
                 return FuncCallExpr(name.upper(), args)
             return ColumnRefExpr(None, name.upper())
 
         raise SQLSyntaxError(f"无法解析的表达式符号: {t.value!r} (pos={t.pos})")
+
+    def _parse_case_when(self) -> CaseWhenExpr:
+        self.expect_kw("CASE")
+        whens: List[Tuple[Expr, Expr]] = []
+        while self.match_kw("WHEN"):
+            cond = self.parse_expr()
+            self.expect_kw("THEN")
+            res = self.parse_expr()
+            whens.append((cond, res))
+        else_expr = self.parse_expr() if self.match_kw("ELSE") else None
+        self.expect_kw("END")
+        return CaseWhenExpr(whens=whens, else_expr=else_expr)
+
+    def _parse_window_over(self, func_name: str, args: List[Expr]) -> WindowFuncExpr:
+        self.expect_op("(")
+        part_by: List[Expr] = []
+        if self.match_kw("PARTITION"):
+            self.expect_kw("BY")
+            part_by.append(self.parse_expr())
+            while self.match_op(","):
+                part_by.append(self.parse_expr())
+        order_by: List[OrderByItem] = []
+        if self.match_kw("ORDER"):
+            self.expect_kw("BY")
+            while True:
+                ex = self.parse_expr()
+                desc = False
+                if self.match_kw("DESC"):
+                    desc = True
+                elif self.match_kw("ASC"):
+                    desc = False
+                order_by.append(OrderByItem(ex, desc))
+                if not self.match_op(","):
+                    break
+        self.expect_op(")")
+        return WindowFuncExpr(func_name=func_name, args=args, partition_by=part_by, order_by=order_by)
 
     def _parse_arg_list(self) -> List[Expr]:
         args: List[Expr] = []

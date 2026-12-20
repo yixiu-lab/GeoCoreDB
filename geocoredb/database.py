@@ -11,11 +11,13 @@ from geocoredb.ddl_executor import OracleDDLExecutor, split_sql_statements
 from geocoredb.index.bplus_tree import BPlusTreeIndex
 from geocoredb.index.hash_index import DynamicHashIndex
 from geocoredb.index.rtree_index import RTreeIndex
+from geocoredb.query.cbo_optimizer import CBOOptimizer
 from geocoredb.query.joins import execute_join
 from geocoredb.query.optimizer import ExplainNode, RBOOptimizer, ScanPlan
 from geocoredb.query.parser import (
     BetweenExpr,
     BinaryOpExpr,
+    CaseWhenExpr,
     ColumnRefExpr,
     DeleteStmt,
     ExistsExpr,
@@ -32,6 +34,7 @@ from geocoredb.query.parser import (
     StarExpr,
     UnaryOpExpr,
     UpdateStmt,
+    WindowFuncExpr,
     parse_sql,
 )
 from geocoredb.query.subquery import (
@@ -44,15 +47,20 @@ from geocoredb.spatial.gis_algorithms import (
     andrew_convex_hull,
     polygon_centroid,
     sdo_area,
+    sdo_buffer,
     sdo_centroid,
     sdo_contains,
     sdo_convex_hull,
     sdo_distance,
+    sdo_haversine_distance,
     sdo_intersects,
     sdo_relate,
+    sdo_simplify,
     sdo_within_distance,
     shoelace_area,
 )
+from geocoredb.spatial.space_filling import hilbert_encode, morton_encode
+from geocoredb.spatial.topology import relate_matrix
 from geocoredb.spatial.sdo_geometry import SDOGeometry
 from geocoredb.storage.buffer_pool import LRUBufferPool
 from geocoredb.storage.catalog import IntegrityConstraintError, SystemCatalog
@@ -69,6 +77,7 @@ class GeoCoreDB:
         self.catalog = SystemCatalog(self.buffer_pool)
         self.ddl_executor = OracleDDLExecutor(self.catalog)
         self.optimizer = RBOOptimizer(self.catalog)
+        self.cbo_optimizer = CBOOptimizer(self.catalog)
 
         # 自主索引运行时实例
         self.btree_indexes: Dict[str, BPlusTreeIndex] = {}
@@ -223,6 +232,7 @@ class GeoCoreDB:
         sql: str,
         join_strategy: str = "AUTO",
         view_mode: str = "RESOLUTION",
+        optimizer_mode: str = "RBO",
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         self.buffer_pool.reset_stats()
@@ -270,9 +280,13 @@ class GeoCoreDB:
             return res
 
         if isinstance(ast, SelectStmt):
-            telemetry = {"rows_scanned": 0, "rtree_pruning_ratios": [], "join_stats": []}
+            telemetry = {"rows_scanned": 0, "rtree_pruning_ratios": [], "join_stats": [], "cbo_meta": None}
             cols, rows, explain = self._exec_select_top(
-                ast, join_strategy=join_strategy, view_mode=view_mode, telemetry=telemetry
+                ast,
+                join_strategy=join_strategy,
+                view_mode=view_mode,
+                telemetry=telemetry,
+                optimizer_mode=optimizer_mode,
             )
             elapsed = round((time.perf_counter() - t0) * 1000, 3)
             pruning = (
@@ -293,9 +307,11 @@ class GeoCoreDB:
                 "join_strategy": join_strategy.upper(),
                 "join_stats": telemetry["join_stats"],
                 "view_mode": view_mode.upper(),
+                "optimizer_mode": optimizer_mode.upper(),
+                "cbo_meta": telemetry.get("cbo_meta"),
                 "buffer_pool_stats": self.buffer_pool.get_stats(),
                 "explain_plan": explain.to_dict() if explain else None,
-                "message": f"查询完成，返回 {len(rows)} 行",
+                "message": f"查询完成 ({optimizer_mode.upper()})，返回 {len(rows)} 行",
             }
 
         raise ValueError("未知 SQL AST 类型")
@@ -400,6 +416,7 @@ class GeoCoreDB:
         view_mode: str = "RESOLUTION",
         telemetry: Optional[Dict[str, Any]] = None,
         outer_row: Optional[Dict[str, Any]] = None,
+        optimizer_mode: str = "RBO",
     ) -> Tuple[List[str], List[Dict[str, Any]], Optional[ExplainNode]]:
         if telemetry is None:
             telemetry = {"rows_scanned": 0, "rtree_pruning_ratios": [], "join_stats": []}
@@ -419,7 +436,11 @@ class GeoCoreDB:
             v_def = self.catalog.views[v_name]
             v_ast = parse_sql(v_def.sql_text)
             _, mat_rows, inner_explain = self._exec_select_single(
-                v_ast, join_strategy=join_strategy, telemetry=telemetry, outer_row=outer_row
+                v_ast,
+                join_strategy=join_strategy,
+                telemetry=telemetry,
+                outer_row=outer_row,
+                optimizer_mode=optimizer_mode,
             )
             # 包装为临时表上下文
             ctx_rows = [self._make_row_context(v_name, v_alias, r) for r in mat_rows]
@@ -433,7 +454,12 @@ class GeoCoreDB:
             return cols, out_rows, explain
 
         cols, rows, explain = self._exec_select_single(
-            stmt, join_strategy=join_strategy, telemetry=telemetry, outer_row=outer_row, view_mode=v_mode if is_view else None
+            stmt,
+            join_strategy=join_strategy,
+            telemetry=telemetry,
+            outer_row=outer_row,
+            view_mode=v_mode if is_view else None,
+            optimizer_mode=optimizer_mode,
         )
 
         # 处理 UNION / UNION ALL
@@ -467,13 +493,22 @@ class GeoCoreDB:
         telemetry: Optional[Dict[str, Any]] = None,
         outer_row: Optional[Dict[str, Any]] = None,
         view_mode: Optional[str] = None,
+        optimizer_mode: str = "RBO",
     ) -> Tuple[List[str], List[Dict[str, Any]], ExplainNode]:
         if telemetry is None:
             telemetry = {"rows_scanned": 0, "rtree_pruning_ratios": [], "join_stats": []}
 
-        explain, scan_plans, residual_where, eff_join = self.optimizer.optimize(
-            stmt, join_override=join_strategy, view_mode=view_mode
-        )
+        if optimizer_mode.upper() == "CBO":
+            if not hasattr(self, "cbo_optimizer"):
+                self.cbo_optimizer = CBOOptimizer(self.catalog)
+            explain, scan_plans, residual_where, eff_join, cbo_meta = self.cbo_optimizer.optimize(
+                stmt, join_override=join_strategy, view_mode=view_mode
+            )
+            telemetry["cbo_meta"] = cbo_meta
+        else:
+            explain, scan_plans, residual_where, eff_join = self.optimizer.optimize(
+                stmt, join_override=join_strategy, view_mode=view_mode
+            )
 
         if stmt.from_table is None:
             ctx_rows = [{}]
@@ -663,8 +698,14 @@ class GeoCoreDB:
                     out_row[col_name] = self._eval_expr(it.expr, rep, group_rows=grp_rows)
                 projected.append(out_row)
         else:
+            # 预先计算窗口函数 (ROW_NUMBER / RANK / DENSE_RANK)
+            win_values: Dict[int, Dict[int, Any]] = {}
+            for idx, it in enumerate(stmt.items):
+                if isinstance(it.expr, WindowFuncExpr):
+                    win_values[idx] = self._compute_window_func(it.expr, ctx_rows)
+
             projected = []
-            for row in ctx_rows:
+            for r_idx, row in enumerate(ctx_rows):
                 merged = dict(outer_row, **row) if outer_row else row
                 out_row = {}
                 for idx, it in enumerate(stmt.items):
@@ -676,6 +717,9 @@ class GeoCoreDB:
                                     out_row[k] = v
                             elif target_alias and k.startswith(f"{target_alias}."):
                                 out_row[k.split(".", 1)[1]] = v
+                    elif isinstance(it.expr, WindowFuncExpr):
+                        col_name = self._derive_col_name(it, idx)
+                        out_row[col_name] = win_values[idx].get(r_idx)
                     else:
                         col_name = self._derive_col_name(it, idx)
                         out_row[col_name] = self._eval_expr(it.expr, merged)
@@ -719,6 +763,45 @@ class GeoCoreDB:
         ]
         return cols, projected
 
+    def _compute_window_func(
+        self, win: WindowFuncExpr, ctx_rows: List[Dict[str, Any]]
+    ) -> Dict[int, Any]:
+        """计算分区窗口函数：ROW_NUMBER / RANK / DENSE_RANK。"""
+        partitions: Dict[Tuple[Any, ...], List[int]] = {}
+        for i, row in enumerate(ctx_rows):
+            pkey = tuple(self._eval_expr(e, row) for e in win.partition_by) if win.partition_by else ()
+            partitions.setdefault(pkey, []).append(i)
+
+        results: Dict[int, Any] = {}
+        fn = win.func_name.upper()
+        for _, indices in partitions.items():
+            ordered = list(indices)
+            if win.order_by:
+                for ob in reversed(win.order_by):
+                    def _k(row_idx: int, ob_item=ob) -> Tuple[int, Any]:
+                        v = self._eval_expr(ob_item.expr, ctx_rows[row_idx])
+                        return (1, "") if v is None else (0, v)
+                    ordered.sort(key=_k, reverse=ob.desc)
+
+            prev_order_key = None
+            rank_val = 0
+            dense_rank_val = 0
+            for pos, row_idx in enumerate(ordered, start=1):
+                cur_order_key = tuple(self._eval_expr(ob.expr, ctx_rows[row_idx]) for ob in win.order_by)
+                if pos == 1 or cur_order_key != prev_order_key:
+                    rank_val = pos
+                    dense_rank_val += 1
+                    prev_order_key = cur_order_key
+                if fn == "ROW_NUMBER":
+                    results[row_idx] = pos
+                elif fn == "RANK":
+                    results[row_idx] = rank_val
+                elif fn == "DENSE_RANK":
+                    results[row_idx] = dense_rank_val
+                else:
+                    results[row_idx] = pos
+        return results
+
     def _derive_col_name(self, item: SelectItem, idx: int) -> str:
         if item.alias:
             return item.alias.upper()
@@ -726,6 +809,8 @@ class GeoCoreDB:
             return item.expr.column.upper()
         if isinstance(item.expr, FuncCallExpr):
             return item.expr.name.upper()
+        if isinstance(item.expr, WindowFuncExpr):
+            return item.expr.func_name.upper()
         return f"COL_{idx + 1}"
 
     def _contains_agg(self, expr: Expr) -> bool:
@@ -765,6 +850,14 @@ class GeoCoreDB:
     ) -> Any:
         if isinstance(expr, LiteralExpr):
             return expr.value
+
+        if isinstance(expr, CaseWhenExpr):
+            for cond, res_expr in expr.whens:
+                if self._truthy(self._eval_expr(cond, row, group_rows, sub_cache, semi_cache, outer_aliases)):
+                    return self._eval_expr(res_expr, row, group_rows, sub_cache, semi_cache, outer_aliases)
+            if expr.else_expr is not None:
+                return self._eval_expr(expr.else_expr, row, group_rows, sub_cache, semi_cache, outer_aliases)
+            return None
 
         if isinstance(expr, ColumnRefExpr):
             if expr.table:
@@ -936,6 +1029,21 @@ class GeoCoreDB:
             return sdo_centroid(args[0]).to_dict()
         if fn in ("SDO_CONVEX_HULL", "ST_CONVEXHULL"):
             return sdo_convex_hull(args).to_dict()
+        if fn in ("SDO_HAVERSINE", "ST_HAVERSINE"):
+            return round(sdo_haversine_distance(args[0], args[1]), 2)
+        if fn in ("SDO_SIMPLIFY", "ST_SIMPLIFY"):
+            return sdo_simplify(args[0], float(args[1])).to_dict()
+        if fn in ("SDO_BUFFER", "ST_BUFFER"):
+            qsegs = int(args[2]) if len(args) > 2 else 16
+            return sdo_buffer(args[0], float(args[1]), quad_segs=qsegs).to_dict()
+        if fn in ("SDO_RELATE_MATRIX", "DE9IM"):
+            return relate_matrix(args[0], args[1])
+        if fn == "MORTON_ENCODE":
+            bits = int(args[2]) if len(args) > 2 else 16
+            return morton_encode(int(args[0]), int(args[1]), bits=bits)
+        if fn == "HILBERT_ENCODE":
+            bits = int(args[2]) if len(args) > 2 else 16
+            return hilbert_encode(int(args[0]), int(args[1]), bits=bits)
         if fn in ("SDO_NN", "SDO_KNN"):
             # SDO_NN(layer_or_pt, target_pt, k)
             k = int(args[2]) if len(args) > 2 else 3

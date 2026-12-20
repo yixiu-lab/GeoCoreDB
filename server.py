@@ -12,11 +12,17 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from geocoredb.database import GeoCoreDB
+from geocoredb.storage.kernel import GeoCoreDB
 from geocoredb.query.parser import SQLSyntaxError
 from geocoredb.query.view_engine import ReadOnlyViewError
-from geocoredb.spatial.gis_algorithms import polygon_centroid, shoelace_area
-from geocoredb.spatial.sdo_geometry import SDOGeometry
+from geocoredb.spatial.analytics import (
+    dbscan_cluster,
+    delaunay_triangulation,
+    kmeans_plus_plus,
+    shortest_path_compare,
+)
+from geocoredb.spatial.gis_algorithms import polygon_centroid, shoelace_area, voronoi_cells
+from geocoredb.spatial.sdo_geometry import BoundingBox, SDOGeometry
 from geocoredb.storage.catalog import IntegrityConstraintError
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -31,9 +37,14 @@ def get_db() -> GeoCoreDB:
         if not os.path.exists(DB_PATH):
             from data.seed_database import seed_all
 
-            db = seed_all(DB_PATH)
-        else:
-            db = GeoCoreDB(db_path=DB_PATH, buffer_pool_capacity=128)
+            seeded = seed_all(DB_PATH)
+            seeded.close()
+        db = GeoCoreDB(
+            db_path=DB_PATH,
+            buffer_pool_capacity=128,
+            buffer_policy="LRU-K",
+            rtree_strategy="RSTAR",
+        )
     return db
 
 
@@ -64,6 +75,23 @@ class SqlRequest(BaseModel):
     sql: str
     join_strategy: str = "AUTO"
     view_mode: str = "RESOLUTION"
+    optimizer_mode: str = "RBO"
+
+
+class DbscanRequest(BaseModel):
+    eps: float = 0.12
+    min_pts: int = 3
+    metric: str = "euclidean"
+
+
+class KmeansRequest(BaseModel):
+    k: int = 4
+
+
+class ShortestPathRequest(BaseModel):
+    start_idx: int = 0
+    goal_idx: int = -1
+    metric: str = "haversine"
 
 
 class CrudWriteRequest(BaseModel):
@@ -325,12 +353,41 @@ def sequence_nextval(seq_name: str):
 def execute_sql(req: SqlRequest):
     eng = get_db()
     try:
-        res = eng.execute(req.sql, join_strategy=req.join_strategy, view_mode=req.view_mode)
+        res = eng.execute(
+            req.sql,
+            join_strategy=req.join_strategy,
+            view_mode=req.view_mode,
+            optimizer_mode=req.optimizer_mode,
+        )
         return res
     except ReadOnlyViewError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
     except (SQLSyntaxError, IntegrityConstraintError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/sql/compare-optimizers")
+def compare_optimizers(req: SqlRequest):
+    eng = get_db()
+    results = {}
+    for opt_mode in ("RBO", "CBO"):
+        try:
+            r = eng.execute(
+                req.sql,
+                join_strategy=req.join_strategy,
+                view_mode=req.view_mode,
+                optimizer_mode=opt_mode,
+            )
+            results[opt_mode] = {
+                "elapsed_ms": r["elapsed_ms"],
+                "row_count": r["row_count"],
+                "rows_scanned": r["rows_scanned"],
+                "explain_plan": r.get("explain_plan"),
+                "cbo_meta": r.get("cbo_meta"),
+            }
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+    return results
 
 
 @app.post("/api/sql/compare-joins")
@@ -426,3 +483,79 @@ def gis_convex_hull():
 def gis_audit_orders():
     eng = get_db()
     return eng.audit_cross_area_orders()
+
+
+@app.post("/api/gis/dbscan")
+def gis_dbscan(req: DbscanRequest):
+    eng = get_db()
+    customers = eng.get_table_rows("S2_CUSTOMER")
+    pts = [SDOGeometry.from_any(c["GEOM"]).get_points()[0] for c in customers]
+    res = dbscan_cluster(pts, eps=req.eps, min_pts=req.min_pts, metric=req.metric)
+    res["points"] = [
+        {"customer_id": c["CUSTOMER_ID"], "customer_name": c["CUSTOMER_NAME"], "coord": list(pts[i]), "label": res["labels"][i]}
+        for i, c in enumerate(customers)
+    ]
+    return res
+
+
+@app.post("/api/gis/kmeans")
+def gis_kmeans(req: KmeansRequest):
+    eng = get_db()
+    customers = eng.get_table_rows("S2_CUSTOMER")
+    pts = [SDOGeometry.from_any(c["GEOM"]).get_points()[0] for c in customers]
+    res = kmeans_plus_plus(pts, k=req.k)
+    res["points"] = [
+        {"customer_id": c["CUSTOMER_ID"], "customer_name": c["CUSTOMER_NAME"], "coord": list(pts[i]), "label": res["labels"][i]}
+        for i, c in enumerate(customers)
+    ]
+    return res
+
+
+@app.get("/api/gis/voronoi")
+def gis_voronoi():
+    eng = get_db()
+    companies = eng.get_table_rows("S2_OPC_COMPANY")
+    sites = [SDOGeometry.from_any(c["GEOM"]).get_points()[0] for c in companies]
+    bounds = BoundingBox(113.50, 29.90, 115.00, 31.00)
+    cells = voronoi_cells(sites, bounds, srid=4326)
+    return {
+        "algorithm": "VORONOI-HALF-PLANE",
+        "site_count": len(sites),
+        "cells": [
+            {
+                "company_id": companies[i]["COMPANY_ID"],
+                "company_name": companies[i]["COMPANY_NAME"],
+                "site": list(sites[i]),
+                "polygon": [[round(x, 6), round(y, 6)] for x, y in cells[i].get_points()],
+            }
+            for i in range(len(cells))
+        ],
+    }
+
+
+@app.get("/api/gis/delaunay")
+def gis_delaunay():
+    eng = get_db()
+    companies = eng.get_table_rows("S2_OPC_COMPANY")
+    pts = [SDOGeometry.from_any(c["GEOM"]).get_points()[0] for c in companies]
+    res = delaunay_triangulation(pts)
+    res["nodes"] = [
+        {"index": i, "company_id": companies[i]["COMPANY_ID"], "company_name": companies[i]["COMPANY_NAME"], "coord": list(pts[i])}
+        for i in range(len(companies))
+    ]
+    return res
+
+
+@app.post("/api/gis/shortest-path")
+def gis_shortest_path(req: ShortestPathRequest):
+    eng = get_db()
+    companies = eng.get_table_rows("S2_OPC_COMPANY")
+    pts = [SDOGeometry.from_any(c["GEOM"]).get_points()[0] for c in companies]
+    del_res = delaunay_triangulation(pts)
+    goal = req.goal_idx if req.goal_idx >= 0 else len(pts) - 1
+    res = shortest_path_compare(pts, del_res["edges"], req.start_idx, goal, metric=req.metric)
+    res["nodes"] = [
+        {"index": i, "company_id": companies[i]["COMPANY_ID"], "company_name": companies[i]["COMPANY_NAME"], "coord": list(pts[i])}
+        for i in range(len(companies))
+    ]
+    return res
