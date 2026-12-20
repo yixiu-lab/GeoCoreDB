@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Dict, Optional
+from collections import OrderedDict, deque
 
 from geocoredb.storage.pager import PAGE_SIZE, SlottedPage, SlottedPagePager
 
@@ -10,13 +11,14 @@ from geocoredb.storage.pager import PAGE_SIZE, SlottedPage, SlottedPagePager
 class _LRUNode:
     """双向链表节点，封装缓存页帧。"""
 
-    __slots__ = ("page_id", "data", "is_dirty", "pin_count", "prev", "next")
+    __slots__ = ("page_id", "data", "is_dirty", "pin_count", "prev", "next", "referenced")
 
     def __init__(self, page_id: int, data: bytearray):
         self.page_id = page_id
         self.data = data
         self.is_dirty = False
         self.pin_count = 0
+        self.referenced = True
         self.prev: Optional[_LRUNode] = None
         self.next: Optional[_LRUNode] = None
 
@@ -25,7 +27,7 @@ class LRUBufferPool:
     """默认容量 128 页的 LRU 页面缓冲池。"""
 
     def __init__(self, pager: SlottedPagePager, capacity: int = 128):
-        if capacity < 4:
+        if type(capacity) is not int or capacity < 4:
             raise ValueError("缓冲池容量至少为 4 页")
         self.pager = pager
         self.capacity = capacity
@@ -79,32 +81,41 @@ class LRUBufferPool:
             self.cache_hits += 1
             node.pin_count += 1
             self._move_to_head(node)
+            self._record_access(page_id)
             return SlottedPage(page_id, node.data, init_empty=False)
 
-        self.disk_reads += 1
         if len(self.page_table) >= self.capacity:
             self._evict_lru()
 
         raw = self.pager.read_page(page_id)
+        SlottedPage(page_id, bytearray(raw), init_empty=False)
+        self.disk_reads += 1
         node = _LRUNode(page_id, bytearray(raw))
         node.pin_count = 1
         self.page_table[page_id] = node
         self._add_to_head(node)
+        self._record_access(page_id)
         return SlottedPage(page_id, node.data, init_empty=False)
 
     def new_page(self) -> SlottedPage:
         """分配新数据页并载入缓冲池。"""
-        page_id = self.pager.allocate_page()
         if len(self.page_table) >= self.capacity:
             self._evict_lru()
+        page_id = self.pager.allocate_page()
         raw = self.pager.read_page(page_id)
         node = _LRUNode(page_id, bytearray(raw))
         node.pin_count = 1
         self.page_table[page_id] = node
         self._add_to_head(node)
+        self._record_access(page_id)
         return SlottedPage(page_id, node.data, init_empty=False)
 
-    def unpin_page(self, page_id: int, is_dirty: bool = False, updated_page: Optional[SlottedPage] = None) -> None:
+    def _record_access(self, page_id: int) -> None:
+        """Replacement-policy hook; accesses are recorded only after success."""
+
+    def unpin_page(
+        self, page_id: int, is_dirty: bool = False, updated_page: Optional[SlottedPage] = None
+    ) -> None:
         """释放页面引用；若被修改则同步缓冲区与 FSM。"""
         node = self.page_table.get(page_id)
         if node is None:
@@ -134,6 +145,8 @@ class LRUBufferPool:
 
     def invalidate_all(self) -> None:
         """清空缓冲池（用于基准测试冷启动对比）。"""
+        if any(n.pin_count for n in self.page_table.values()):
+            raise RuntimeError("不能清除仍被 Pin 的缓冲页")
         self.flush_all()
         self.page_table.clear()
         self._head.next = self._tail
@@ -164,4 +177,132 @@ class LRUBufferPool:
             "hit_rate_pct": round(self.hit_rate * 100, 2),
             "dirty_evictions": self.dirty_evictions,
             "page_size_bytes": PAGE_SIZE,
+            "policy": "LRU",
         }
+
+
+class ClockBufferPool(LRUBufferPool):
+    """Second-chance clock; pinned frames are skipped without clearing their bits.
+
+    The inherited circular sentinel list is the clock ring. Hits only set a
+    reference bit, avoiding LRU list updates on every request.
+    """
+
+    def __init__(self, pager: SlottedPagePager, capacity: int = 128):
+        super().__init__(pager, capacity)
+        self._hand = self._tail
+        self.sweep_steps = 0
+
+    def _move_to_head(self, node: _LRUNode) -> None:
+        node.referenced = True
+
+    def _evict_lru(self) -> None:
+        if not any(n.pin_count == 0 for n in self.page_table.values()):
+            raise RuntimeError("缓冲池已满且所有页面均被 Pin，无法淘汰")
+        # Two complete revolutions suffice: first clears bits, second evicts.
+        for _ in range(2 * len(self.page_table) + 2):
+            curr = self._hand.prev
+            if curr is None or curr is self._head:
+                curr = self._tail.prev
+            self._hand = curr
+            self.sweep_steps += 1
+            if curr.pin_count:
+                continue
+            if curr.referenced:
+                curr.referenced = False
+                continue
+            if curr.is_dirty:
+                self.pager.write_page(curr.page_id, bytes(curr.data), use_wal=True)
+                self.dirty_evictions += 1
+            self._hand = curr.next
+            self._remove_node(curr)
+            del self.page_table[curr.page_id]
+            return
+        raise RuntimeError("Clock sweep failed to find an unpinned frame")
+
+    def invalidate_all(self) -> None:
+        super().invalidate_all()
+        self._hand = self._tail
+
+    def reset_stats(self) -> None:
+        super().reset_stats()
+        self.sweep_steps = 0
+
+    def get_stats(self) -> dict:
+        return {**super().get_stats(), "policy": "CLOCK", "sweep_steps": self.sweep_steps}
+
+
+class LRUKBufferPool(LRUBufferPool):
+    """Bounded-history LRU-K (default K=2), using a logical access clock.
+
+    Evict the unpinned frame with largest backward K-distance. Frames with
+    fewer than K references have infinite distance; ties use their oldest
+    observed reference. Nonresident history survives eviction, bounded by
+    history_capacity (default 4*capacity); resident histories are never lost.
+    Selection is O(capacity), history maintenance O(1); no wall-clock ties.
+    """
+
+    def __init__(self, pager, capacity=128, k=2, history_capacity=None):
+        super().__init__(pager, capacity)
+        if type(k) is not int or not 1 <= k <= 64:
+            raise ValueError("k must be an integer in 1..64")
+        self.k = k
+        self.history_capacity = 4 * capacity if history_capacity is None else history_capacity
+        if type(self.history_capacity) is not int or self.history_capacity < capacity:
+            raise ValueError("history_capacity must be at least capacity")
+        self.history = OrderedDict()
+        self.access_clock = 0
+
+    def _move_to_head(self, node):
+        pass
+
+    def _record_access(self, page_id):
+        self.access_clock += 1
+        refs = self.history.setdefault(page_id, deque(maxlen=self.k))
+        refs.append(self.access_clock)
+        self.history.move_to_end(page_id)
+        if len(self.history) > self.history_capacity:
+            # At most capacity histories are resident; a ghost is available.
+            for candidate in self.history:
+                if candidate not in self.page_table:
+                    del self.history[candidate]
+                    break
+
+    def _evict_lru(self):
+        unpinned = [n for n in self.page_table.values() if not n.pin_count]
+        if not unpinned:
+            raise RuntimeError("缓冲池已满且所有页面均被 Pin，无法淘汰")
+
+        def priority(node):
+            refs = self.history[node.page_id]
+            return (len(refs) >= self.k, refs[0], node.page_id)
+
+        victim = min(unpinned, key=priority)
+        if victim.is_dirty:
+            self.pager.write_page(victim.page_id, bytes(victim.data), use_wal=True)
+            self.dirty_evictions += 1
+        self._remove_node(victim)
+        del self.page_table[victim.page_id]
+
+    def invalidate_all(self):
+        super().invalidate_all()
+        self.history.clear()
+        self.access_clock = 0
+
+    def get_stats(self):
+        return {
+            **super().get_stats(),
+            "policy": "LRU-K",
+            "k": self.k,
+            "history_entries": len(self.history),
+            "history_capacity": self.history_capacity,
+        }
+
+
+def create_buffer_pool(pager: SlottedPagePager, capacity: int = 128, policy: str = "LRU"):
+    policies = {"LRU": LRUBufferPool, "CLOCK": ClockBufferPool, "LRU-K": LRUKBufferPool}
+    try:
+        cls = policies[policy.upper()]
+    except (KeyError, AttributeError):
+        raise ValueError("policy must be LRU, CLOCK or LRU-K") from None
+    return cls(pager, capacity)

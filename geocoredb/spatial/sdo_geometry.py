@@ -69,7 +69,9 @@ class SDOGeometry:
         self.sdo_srid = int(sdo_srid) if sdo_srid is not None else 4326
         self.sdo_point = tuple(sdo_point) if sdo_point is not None else None
         self.sdo_elem_info = list(sdo_elem_info) if sdo_elem_info is not None else None
-        self.sdo_ordinates = [float(x) for x in sdo_ordinates] if sdo_ordinates is not None else None
+        self.sdo_ordinates = (
+            [float(x) for x in sdo_ordinates] if sdo_ordinates is not None else None
+        )
 
     @classmethod
     def point(cls, x: float, y: float, srid: int = 4326) -> SDOGeometry:
@@ -102,6 +104,33 @@ class SDOGeometry:
                 pts.append((float(self.sdo_ordinates[i]), float(self.sdo_ordinates[i + 1])))
             return pts
         return []
+
+    def get_rings(self):
+        """Decode linear exterior/interior rings (Oracle 1003/2003)."""
+        if self.sdo_gtype != 2003:
+            raise ValueError("Ring extraction requires a polygon")
+        info, ords = self.sdo_elem_info or [1, 1003, 1], self.sdo_ordinates or []
+        if len(info) % 3:
+            raise ValueError("Invalid SDO_ELEM_INFO")
+        rings = []
+        for i in range(0, len(info), 3):
+            offset, etype, interpretation = info[i : i + 3]
+            if etype != (1003 if i == 0 else 2003) or interpretation != 1:
+                raise ValueError("Only one linear exterior ring with linear holes is supported")
+            end = info[i + 3] - 1 if i + 3 < len(info) else len(ords)
+            if (
+                offset < 1
+                or offset % 2 != 1
+                or end <= offset
+                or end > len(ords)
+                or (end - offset + 1) % 2
+            ):
+                raise ValueError("Invalid polygon ring offset")
+            ring = [(ords[j], ords[j + 1]) for j in range(offset - 1, end, 2)]
+            if len(ring) < 4 or ring[0] != ring[-1]:
+                raise ValueError("Polygon rings must be closed and contain four coordinates")
+            rings.append(ring)
+        return rings
 
     def mbr(self) -> BoundingBox:
         """计算几何体的最小外包矩形。"""
@@ -150,8 +179,10 @@ class SDOGeometry:
             coord_str = ", ".join(f"{x} {y}" for x, y in pts)
             return f"LINESTRING ({coord_str})"
         if self.sdo_gtype == 2003:
-            coord_str = ", ".join(f"{x} {y}" for x, y in pts)
-            return f"POLYGON (({coord_str}))"
+            rings = [
+                "(" + ", ".join(f"{x} {y}" for x, y in ring) + ")" for ring in self.get_rings()
+            ]
+            return "POLYGON (" + ", ".join(rings) + ")"
         return "GEOMETRY EMPTY"
 
     @classmethod
@@ -162,12 +193,18 @@ class SDOGeometry:
             return cls.point(float(m_pt.group(1)), float(m_pt.group(2)), srid=srid)
         m_line = re.match(r"^LINESTRING\s*\((.+)\)$", s, re.I)
         if m_line:
-            pts = [tuple(map(float, pair.strip().split()[:2])) for pair in m_line.group(1).split(",")]
+            pts = [
+                tuple(map(float, pair.strip().split()[:2])) for pair in m_line.group(1).split(",")
+            ]
             return cls.linestring([(p[0], p[1]) for p in pts], srid=srid)
         m_poly = re.match(r"^POLYGON\s*\(\((.+)\)\)$", s, re.I)
         if m_poly:
-            pts = [tuple(map(float, pair.strip().split()[:2])) for pair in m_poly.group(1).split(",")]
-            return cls.polygon([(p[0], p[1]) for p in pts], srid=srid)
+            rings = re.split(r"\)\s*,\s*\(", m_poly.group(1))
+            coordinates = [
+                [tuple(map(float, pair.strip().split()[:2])) for pair in ring.split(",")]
+                for ring in rings
+            ]
+            return cls.from_geojson({"type": "Polygon", "coordinates": coordinates}, srid=srid)
         raise ValueError(f"不支持的 WKT 格式: {wkt}")
 
     def to_geojson(self) -> Dict[str, Any]:
@@ -177,7 +214,10 @@ class SDOGeometry:
         if self.sdo_gtype == 2002:
             return {"type": "LineString", "coordinates": [[x, y] for x, y in pts]}
         if self.sdo_gtype == 2003:
-            return {"type": "Polygon", "coordinates": [[[x, y] for x, y in pts]]}
+            return {
+                "type": "Polygon",
+                "coordinates": [[[x, y] for x, y in ring] for ring in self.get_rings()],
+            }
         return {"type": "GeometryCollection", "geometries": []}
 
     @classmethod
@@ -189,8 +229,17 @@ class SDOGeometry:
         if gtype == "LINESTRING":
             return cls.linestring([(c[0], c[1]) for c in coords], srid=srid)
         if gtype == "POLYGON":
-            ring = coords[0] if coords else []
-            return cls.polygon([(c[0], c[1]) for c in ring], srid=srid)
+            flat, info = [], []
+            for i, ring in enumerate(coords):
+                pts = [(float(c[0]), float(c[1])) for c in ring]
+                if len(pts) < 3:
+                    raise ValueError("Polygon ring needs three vertices")
+                if pts[0] != pts[-1]:
+                    pts.append(pts[0])
+                info.extend([len(flat) + 1, 1003 if i == 0 else 2003, 1])
+                for point in pts:
+                    flat.extend(point)
+            return cls(2003, srid, None, info, flat)
         raise ValueError(f"不支持的 GeoJSON 类型: {gtype}")
 
     def to_bytes(self) -> bytes:
@@ -198,10 +247,16 @@ class SDOGeometry:
         has_pt = 1 if self.sdo_point is not None else 0
         elem = self.sdo_elem_info or []
         ords = self.sdo_ordinates or []
-        header = struct.pack("<II B H H", self.sdo_gtype, self.sdo_srid, has_pt, len(elem), len(ords))
+        header = struct.pack(
+            "<II B H H", self.sdo_gtype, self.sdo_srid, has_pt, len(elem), len(ords)
+        )
         parts = [header]
         if has_pt and self.sdo_point is not None:
-            z = float(self.sdo_point[2]) if len(self.sdo_point) > 2 and self.sdo_point[2] is not None else 0.0
+            z = (
+                float(self.sdo_point[2])
+                if len(self.sdo_point) > 2 and self.sdo_point[2] is not None
+                else 0.0
+            )
             parts.append(struct.pack("<ddd", float(self.sdo_point[0]), float(self.sdo_point[1]), z))
         if elem:
             parts.append(struct.pack(f"<{len(elem)}i", *elem))

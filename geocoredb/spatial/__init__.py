@@ -36,3 +36,30 @@ __all__ = [
     "sdo_centroid",
     "sdo_convex_hull",
 ]
+
+from geocoredb.spatial.gis_algorithms import (
+    haversine_distance,
+    douglas_peucker,
+    voronoi_cells,
+    sdo_buffer,
+    sdo_haversine_distance,
+    sdo_simplify,
+)
+
+__all__ += [
+    "haversine_distance",
+    "douglas_peucker",
+    "voronoi_cells",
+    "sdo_buffer",
+    "sdo_haversine_distance",
+    "sdo_simplify",
+]
+from geocoredb.spatial.space_filling import (
+    morton_encode,
+    morton_decode,
+    hilbert_encode,
+    hilbert_decode,
+)
+from geocoredb.spatial.topology import relate_matrix
+
+__all__ += ["morton_encode", "morton_decode", "hilbert_encode", "hilbert_decode", "relate_matrix"]

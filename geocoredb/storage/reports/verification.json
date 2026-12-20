@@ -1,0 +1,26 @@
+{
+  "python": "3.11.14",
+  "tests_run": 42,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "elapsed_seconds": 10.105,
+  "success": true,
+  "coverage_properties": {
+    "bplus_mixed_mutations": 54000,
+    "rtree_mixed_mutations": 22400,
+    "geos_differential_pairs": 500,
+    "buffer_source_trials": 160,
+    "benchmark_seeds": 3,
+    "spatial_distributions": 5
+  },
+  "stdlib_only": {
+    "exit_code": 0,
+    "summary": "Ran 42 tests in 6.785s\n\nOK (skipped=2)"
+  },
+  "additional_restart_crud_strategies": [
+    "STR",
+    "QUADRATIC",
+    "RSTAR"
+  ]
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import re
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -290,6 +291,8 @@ class SystemCatalog:
         self.sequences: Dict[str, SequenceDef] = {}
         self.indexes: Dict[str, IndexDef] = {}
         self.sdo_metadata: List[SdoGeomMetadata] = []
+        # Optional A-kernel checkpoint; unknown to legacy readers, never table data.
+        self.index_checkpoint: Optional[Dict[str, Any]] = None
         self._load_from_disk()
 
     def _load_from_disk(self) -> None:
@@ -300,6 +303,9 @@ class SystemCatalog:
         if not raw:
             return
         data = json.loads(raw.decode("utf-8"))
+        self.index_checkpoint = data.get("index_checkpoint")
+        if not isinstance(self.index_checkpoint, dict):
+            self.index_checkpoint = None
 
         for t_name, t_dict in data.get("tables", {}).items():
             cols = [ColumnDef(**c) for c in t_dict["columns"]]
@@ -333,8 +339,18 @@ class SystemCatalog:
 
         self.sdo_metadata = [SdoGeomMetadata(**m) for m in data.get("sdo_metadata", [])]
 
-    def save(self) -> None:
+    def invalidate_index_checkpoint(self) -> None:
+        """Durably retire cached indexes before any physical table write."""
+        if self.index_checkpoint and self.index_checkpoint.get("valid"):
+            self.index_checkpoint = {**self.index_checkpoint, "valid": False}
+            self.save()
+
+    def save(self, preserve_index_checkpoint: bool = False) -> None:
         """将系统目录序列化并持久化到单文件 .gcdb 溢出页链中。"""
+        # Legacy GeoCoreDB also writes through this catalog: it must not leave
+        # the opt-in kernel's previously valid index checkpoint stale.
+        if self.index_checkpoint and not preserve_index_checkpoint:
+            self.index_checkpoint = {**self.index_checkpoint, "valid": False}
         payload = {
             "tables": {
                 k: {
@@ -353,10 +369,13 @@ class SystemCatalog:
             "sequences": {k: asdict(s) for k, s in self.sequences.items()},
             "indexes": {k: asdict(idx) for k, idx in self.indexes.items()},
             "sdo_metadata": [asdict(m) for m in self.sdo_metadata],
+            "index_checkpoint": self.index_checkpoint,
         }
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         start_pid = self.bp.pager.write_overflow_blob(raw)
         self.bp.pager.set_catalog_location(start_pid, len(raw))
+        self.bp.pager._file.flush()
+        os.fsync(self.bp.pager._file.fileno())
 
     # --- 对象注册接口 ---
     def create_table(self, schema: TableSchema) -> None:
@@ -457,9 +476,7 @@ class SystemCatalog:
         # CHECK 约束
         for ck in schema.check_constraints:
             if not _eval_check_condition(ck.expr, row):
-                raise IntegrityConstraintError(
-                    f"表 {t_key} 违反 CHECK 约束 {ck.name}: ({ck.expr})"
-                )
+                raise IntegrityConstraintError(f"表 {t_key} 违反 CHECK 约束 {ck.name}: ({ck.expr})")
 
         existing = self.scan_table_with_rids(t_key)
 
@@ -495,9 +512,7 @@ class SystemCatalog:
             if all(v is None for v in fk_tuple):
                 continue
             ref_rows = self.scan_table_with_rids(fk.ref_table)
-            found = any(
-                tuple(r.get(rc) for rc in fk.ref_columns) == fk_tuple for _, r in ref_rows
-            )
+            found = any(tuple(r.get(rc) for rc in fk.ref_columns) == fk_tuple for _, r in ref_rows)
             if not found:
                 raise IntegrityConstraintError(
                     f"表 {t_key} 违反外键约束 {fk.name}: {fk.columns}={fk_tuple} 在 {fk.ref_table}({fk.ref_columns}) 中不存在"
@@ -505,7 +520,9 @@ class SystemCatalog:
 
         return row
 
-    def check_delete_referential_integrity(self, table_name: str, target_row: Dict[str, Any]) -> None:
+    def check_delete_referential_integrity(
+        self, table_name: str, target_row: Dict[str, Any]
+    ) -> None:
         """删除拦截：检查所有子表及自引用外键，若存在引用则拒绝删除。"""
         t_key = table_name.upper()
         for child_name, child_schema in self.tables.items():
@@ -553,6 +570,7 @@ class SystemCatalog:
 
     def insert_row_physical(self, table_name: str, row: Dict[str, Any]) -> Tuple[int, int]:
         """将已校验的行写入 Slotted-Page，返回物理 RID (page_id, slot_id)。"""
+        self.invalidate_index_checkpoint()
         t_key = table_name.upper()
         schema = self.tables[t_key]
         payload = json.dumps(row, ensure_ascii=False).encode("utf-8")
@@ -582,6 +600,7 @@ class SystemCatalog:
         self, table_name: str, rid: Tuple[int, int], new_row: Dict[str, Any]
     ) -> Tuple[int, int]:
         """更新物理槽页记录；若页内空间不足则删除旧槽并迁移至新页。"""
+        self.invalidate_index_checkpoint()
         pid, sid = rid
         payload = json.dumps(new_row, ensure_ascii=False).encode("utf-8")
         sp = self.bp.fetch_page(pid)
@@ -594,6 +613,7 @@ class SystemCatalog:
         return self.insert_row_physical(table_name, new_row)
 
     def delete_row_physical(self, rid: Tuple[int, int]) -> bool:
+        self.invalidate_index_checkpoint()
         pid, sid = rid
         sp = self.bp.fetch_page(pid)
         ok = sp.delete_record(sid)

@@ -8,7 +8,9 @@ import zlib
 from typing import Dict, List, Optional, Tuple
 
 PAGE_SIZE = 4096
-PAGE_HEADER_FMT = "<IHHHHI"  # page_id(4), slot_count(2), free_space_offset(2), free_ptr(2), flags(2), crc32(4)
+PAGE_HEADER_FMT = (
+    "<IHHHHI"  # page_id(4), slot_count(2), free_space_offset(2), free_ptr(2), flags(2), crc32(4)
+)
 PAGE_HEADER_SIZE = struct.calcsize(PAGE_HEADER_FMT)  # 16 Bytes
 SLOT_FMT = "<HH"  # offset(2), length(2)
 SLOT_SIZE = struct.calcsize(SLOT_FMT)  # 4 Bytes
@@ -125,7 +127,9 @@ class SlottedPage:
                 records.append((sid, bytes(self.data[off : off + length])))
 
         # 清空数据区
-        self.data[self.free_space_offset : PAGE_SIZE] = b"\x00" * (PAGE_SIZE - self.free_space_offset)
+        self.data[self.free_space_offset : PAGE_SIZE] = b"\x00" * (
+            PAGE_SIZE - self.free_space_offset
+        )
         cursor = PAGE_SIZE
         for sid, payload in records:
             cursor -= len(payload)
@@ -441,6 +445,10 @@ class SlottedPagePager:
     def checkpoint(self) -> None:
         """刷盘并清空 WAL。"""
         self._write_file_header()
+        # flush() only reaches the OS cache. Never discard recovery records
+        # until both data pages and the current file header are durable.
+        self._file.flush()
+        os.fsync(self._file.fileno())
         self.wal.checkpoint()
 
     def close(self) -> None:
