@@ -1,0 +1,18 @@
+{
+  "name": "张涵-NBA",
+  "tables": {
+    "players": 40,
+    "profiles": 40,
+    "arenas": 20,
+    "teams": 20,
+    "seasons": 5,
+    "stints": 200,
+    "stats": 200,
+    "awards": 6,
+    "honors": 96
+  },
+  "total_records": 627,
+  "database": "data/geocore/nba.gcdb",
+  "verification": "Reopened exported database; all NBA rows match HTTP export; no non-NBA tables",
+  "package_smoke_test": "PASS: isolated service ports, 627 rows, frontend assets, view and aggregate queries"
+}
