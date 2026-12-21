@@ -1,0 +1,32 @@
+{
+  "base_commit": "48d29235ae2eec255e5e018b905d341142732a4e",
+  "branch": "feat/query-ui",
+  "verified_at": "2026-12-21T10:48:59.076921+08:00",
+  "base_tests": {
+    "run": 12,
+    "passed": 12
+  },
+  "b_api_query_tests": {
+    "run": 17,
+    "passed": 17
+  },
+  "browser_tests": {
+    "run": 1,
+    "passed": 1,
+    "browser": "Microsoft Edge"
+  },
+  "full_suite": {
+    "run": 67,
+    "passed": 65,
+    "skipped": 2,
+    "skip_reason": "Optional Shapely/GEOS oracle unavailable"
+  },
+  "framework": {
+    "path": "geocore_framework.gcdb",
+    "tables": 22,
+    "views": 1,
+    "sequences": 1,
+    "business_rows": 0
+  },
+  "a_owned_directories_modified": false
+}

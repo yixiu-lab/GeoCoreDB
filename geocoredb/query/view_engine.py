@@ -7,6 +7,7 @@ from typing import Dict, Optional
 
 from geocoredb.query.parser import (
     BetweenExpr,
+    CaseWhenExpr, WindowFuncExpr,
     BinaryOpExpr,
     ColumnRefExpr,
     Expr,
@@ -47,6 +48,14 @@ def _rewrite_expr(expr: Optional[Expr], col_map: Dict[str, Expr], view_alias: Op
             if mapped is not None:
                 return copy.deepcopy(mapped)
         return expr
+    if isinstance(expr, CaseWhenExpr):
+        return CaseWhenExpr([(_rewrite_expr(c, col_map, view_alias), _rewrite_expr(v, col_map, view_alias))
+                             for c,v in expr.whens], _rewrite_expr(expr.else_expr, col_map, view_alias))
+    if isinstance(expr, WindowFuncExpr):
+        return WindowFuncExpr(expr.func_name,
+            [_rewrite_expr(a, col_map, view_alias) for a in expr.args],
+            [_rewrite_expr(a, col_map, view_alias) for a in expr.partition_by],
+            [OrderByItem(_rewrite_expr(ob.expr, col_map, view_alias), ob.desc) for ob in expr.order_by])
     if isinstance(expr, BinaryOpExpr):
         return BinaryOpExpr(
             expr.op,

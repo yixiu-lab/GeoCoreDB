@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import json
+from threading import RLock
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
@@ -10,9 +12,10 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from geocoredb.storage.kernel import GeoCoreDB
+from geocoredb.query.runtime import GeoCoreDB
+from geocoredb.query.workbench import WORKFLOWS, foreign_options, transition, validate_ring, export_csv, find_row
 from geocoredb.query.parser import SQLSyntaxError
 from geocoredb.query.view_engine import ReadOnlyViewError
 from geocoredb.spatial.analytics import (
@@ -21,39 +24,48 @@ from geocoredb.spatial.analytics import (
     kmeans_plus_plus,
     shortest_path_compare,
 )
-from geocoredb.spatial.gis_algorithms import polygon_centroid, shoelace_area, voronoi_cells
+from geocoredb.spatial.gis_algorithms import polygon_centroid, shoelace_area, voronoi_cells, sdo_buffer
 from geocoredb.spatial.sdo_geometry import BoundingBox, SDOGeometry
 from geocoredb.storage.catalog import IntegrityConstraintError
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("GEOCOREDB_PATH", os.path.join(ROOT_DIR, "geocore.gcdb"))
+DB_PATH = os.environ.get("GEOCOREDB_PATH", os.path.join(ROOT_DIR, "geocore_framework.gcdb"))
 
 db: Optional[GeoCoreDB] = None
+service_lock = RLock()
 
 
 def get_db() -> GeoCoreDB:
+    with service_lock:
+        return _get_db_unlocked()
+
+
+def _get_db_unlocked() -> GeoCoreDB:
     global db
     if db is None:
-        if not os.path.exists(DB_PATH):
-            from data.seed_database import seed_all
-
-            seeded = seed_all(DB_PATH)
-            seeded.close()
         db = GeoCoreDB(
             db_path=DB_PATH,
             buffer_pool_capacity=128,
             buffer_policy="LRU-K",
             rtree_strategy="RSTAR",
         )
+        if not db.catalog.tables:
+            for script in ("oracle_schema.sql", "xiu_platform_schema.sql"):
+                db.execute_script_file(os.path.join(ROOT_DIR, script), execute_dml=False, execute_select=False)
+            db.buffer_pool.flush_all()
     return db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global db
     get_db()
-    yield
-    if db is not None:
-        db.close()
+    try:
+        yield
+    finally:
+        if db is not None:
+            db.close()
+            db = None
 
 
 app = FastAPI(title="GeoCoreDB 自主空间数据库与双域 MIS", version="1.0.0", lifespan=lifespan)
@@ -75,17 +87,17 @@ class SqlRequest(BaseModel):
     sql: str
     join_strategy: str = "AUTO"
     view_mode: str = "RESOLUTION"
-    optimizer_mode: str = "RBO"
+    optimizer_mode: str = "CBO"
 
 
 class DbscanRequest(BaseModel):
-    eps: float = 0.12
-    min_pts: int = 3
+    eps: float = Field(default=0.12, gt=0, allow_inf_nan=False)
+    min_pts: int = Field(default=3, ge=1)
     metric: str = "euclidean"
 
 
 class KmeansRequest(BaseModel):
-    k: int = 4
+    k: int = Field(default=4, ge=1)
 
 
 class ShortestPathRequest(BaseModel):
@@ -109,15 +121,15 @@ class CrudDeleteRequest(BaseModel):
 
 
 class BufferRequest(BaseModel):
-    lon: float
-    lat: float
-    radius: float = 0.08
+    lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    radius: float = Field(default=0.08, gt=0, allow_inf_nan=False)
 
 
 class KnnRequest(BaseModel):
-    lon: float
-    lat: float
-    k: int = 3
+    lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    k: int = Field(default=3, ge=1)
 
 
 @app.get("/")
@@ -300,7 +312,7 @@ def insert_table_row(table_name: str, req: CrudWriteRequest):
             data[pk_col] = eng.nextval("XIU_GLOBAL_ID_SEQ")
 
     try:
-        rid = eng.insert_row(t_key, data)
+        rid = insert_business_row(eng, t_key, data)
         eng.buffer_pool.flush_all()
         return {"ok": True, "rid": list(rid), "data": data}
     except (IntegrityConstraintError, ValueError) as exc:
@@ -314,7 +326,7 @@ def update_table_row(table_name: str, req: CrudUpdateRequest):
     if t_key in eng.catalog.views:
         raise HTTPException(status_code=403, detail=f"视图 {t_key} 为只读视图，禁止 UPDATE")
     try:
-        updated = eng.update_row_by_pk(t_key, req.pk, req.updates)
+        updated = update_business_row(eng, t_key, req.pk, req.updates)
         eng.buffer_pool.flush_all()
         return {"ok": True, "row": updated}
     except KeyError as exc:
@@ -470,7 +482,12 @@ def gis_knn(req: KnnRequest):
 @app.post("/api/gis/buffer")
 def gis_buffer(req: BufferRequest):
     eng = get_db()
-    return eng.buffer_analysis(req.lon, req.lat, req.radius)
+    if req.radius <= 0:
+        raise HTTPException(status_code=422, detail="半径必须大于零")
+    result = eng.buffer_analysis(req.lon, req.lat, req.radius)
+    result["geometry"] = sdo_buffer(SDOGeometry.point(req.lon, req.lat, srid=0), req.radius).to_geojson()
+    result["distance_unit"] = "degree (planar display buffer; not a metre/geodesic buffer)"
+    return result
 
 
 @app.get("/api/gis/convex-hull")
@@ -551,6 +568,10 @@ def gis_shortest_path(req: ShortestPathRequest):
     eng = get_db()
     companies = eng.get_table_rows("S2_OPC_COMPANY")
     pts = [SDOGeometry.from_any(c["GEOM"]).get_points()[0] for c in companies]
+    if not pts:
+        raise HTTPException(status_code=422, detail="暂无企业点位，请先新增空间要素")
+    if req.start_idx < 0 or req.start_idx >= len(pts) or req.goal_idx >= len(pts):
+        raise HTTPException(status_code=422, detail="起终点索引超出范围")
     del_res = delaunay_triangulation(pts)
     goal = req.goal_idx if req.goal_idx >= 0 else len(pts) - 1
     res = shortest_path_compare(pts, del_res["edges"], req.start_idx, goal, metric=req.metric)
@@ -559,3 +580,139 @@ def gis_shortest_path(req: ShortestPathRequest):
         for i in range(len(companies))
     ]
     return res
+
+
+# --- B workbench APIs ---
+class PolygonRequest(BaseModel):
+    area_id: int
+    area_name: str
+    area_level: str = "城区"
+    points: List[List[float]]
+
+
+class TransitionRequest(BaseModel):
+    pk: Dict[str, Any]
+    target: str
+    expected: str
+
+
+class ExportRequest(BaseModel):
+    features: List[Dict[str, Any]]
+    format: str = "geojson"
+
+
+@app.get("/api/workflows")
+def workflows():
+    return {table: {"column": col, "transitions": graph} for table, (col, graph) in WORKFLOWS.items()}
+
+
+@app.get("/api/tables/{table_name}/foreign-options")
+def table_foreign_options(table_name: str):
+    eng = get_db()
+    table = table_name.upper()
+    if table not in eng.catalog.tables:
+        raise HTTPException(status_code=404, detail="表不存在")
+    with service_lock, eng._lock:
+        return foreign_options(eng, table)
+
+
+@app.post("/api/workflows/{table_name}/transition")
+def workflow_transition(table_name: str, req: TransitionRequest):
+    eng = get_db()
+    try:
+        with service_lock, eng._lock:
+            return transition(eng, table_name.upper(), req.pk, req.target, req.expected)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+
+@app.post("/api/gis/service-areas")
+def create_service_area(req: PolygonRequest):
+    try:
+        ring = validate_ring(req.points)
+        if not req.area_name.strip():
+            raise ValueError("片区名称不可为空")
+        eng = get_db()
+        with service_lock, eng._lock:
+            data = {"AREA_ID": req.area_id, "AREA_NAME": req.area_name.strip(), "AREA_LEVEL": req.area_level,
+                    "GEOM": SDOGeometry.polygon(ring, srid=4326).to_dict()}
+            rid = eng.insert_row("S2_SERVICE_AREA", data)
+            eng.buffer_pool.flush_all()
+        return {"ok": True, "rid": rid, "data": data}
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/gis/order-heatmap")
+def order_heatmap():
+    eng = get_db()
+    with service_lock, eng._lock:
+        customers = {r["CUSTOMER_ID"]: r for r in eng.get_table_rows("S2_CUSTOMER")}
+        totals = {}
+        for order in eng.get_table_rows("S2_AI_ORDER"):
+            cid = order["CUSTOMER_ID"]
+            total, count = totals.get(cid, (0.0, 0))
+            totals[cid] = (total + float(order.get("AMOUNT") or 0), count + 1)
+        points = []
+        for cid, (amount, count) in totals.items():
+            customer = customers.get(cid)
+            if customer and customer.get("GEOM"):
+                coord = SDOGeometry.from_any(customer["GEOM"]).get_points()[0]
+                points.append({"customer_id": cid, "customer_name": customer["CUSTOMER_NAME"], "coord": coord,
+                               "amount": round(amount, 2), "order_count": count})
+    peak = max((p["amount"] for p in points), default=0)
+    for p in points:
+        p["weight"] = p["amount"] / peak if peak else 0
+    return {"points": points, "max_amount": peak, "total_amount": round(sum(p["amount"] for p in points),2),
+            "algorithm": "GROUP BY customer + sum(amount); normalized radial kernel on canvas"}
+
+
+@app.post("/api/gis/export")
+def export_analysis(req: ExportRequest):
+    if req.format not in ("geojson", "csv"):
+        raise HTTPException(status_code=400, detail="format 必须为 geojson 或 csv")
+    for feature in req.features:
+        if feature.get("type") != "Feature" or not isinstance(feature.get("properties", {}), dict):
+            raise HTTPException(status_code=400, detail="需要 GeoJSON Feature 列表")
+    if req.format == "csv":
+        return Response(export_csv(req.features), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": 'attachment; filename="analysis.csv"'})
+    return Response(json.dumps({"type": "FeatureCollection", "features": req.features}, ensure_ascii=False, allow_nan=False),
+                    media_type="application/geo+json", headers={"Content-Disposition": 'attachment; filename="analysis.geojson"'})
+
+
+
+def insert_business_row(eng, table, data):
+    with service_lock, eng._lock:
+        if table != "XIU_VALIDATION_RECORD" or data.get("VALIDATION_RESULT") != "通过":
+            return eng.insert_row(table, data)
+        staged = dict(data, VALIDATION_RESULT="需修改")
+        rid = eng.insert_row(table, staged)
+        pk = {"VALIDATION_ID": data["VALIDATION_ID"]}
+        try:
+            transition(eng, table, pk, "通过", "需修改")
+        except Exception:
+            eng.delete_row_by_pk(table, pk)
+            raise
+        return rid
+
+
+def update_business_row(eng, table, pk, updates):
+    updates = {k.upper(): v for k,v in updates.items()}
+    with service_lock, eng._lock:
+        old = find_row(eng, table, pk)
+        if old is None:
+            raise ValueError("记录不存在")
+        if table != "XIU_VALIDATION_RECORD" or updates.get("VALIDATION_RESULT") != "通过" or old["VALIDATION_RESULT"] == "通过":
+            return eng.update_row_by_pk(table, pk, updates)
+        try:
+            other = {k:v for k,v in updates.items() if k != "VALIDATION_RESULT"}
+            if other:
+                eng.update_row_by_pk(table, pk, other)
+            transition(eng, table, pk, "通过", old["VALIDATION_RESULT"])
+        except Exception:
+            eng.update_row_by_pk(table, pk, old)
+            raise
+        return find_row(eng, table, pk)

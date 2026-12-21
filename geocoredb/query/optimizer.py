@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Set
 
 from geocoredb.query.parser import (
     BetweenExpr,
+    CaseWhenExpr, WindowFuncExpr,
     BinaryOpExpr,
     ColumnRefExpr,
     ExistsExpr,
@@ -53,6 +54,18 @@ def split_conjuncts(expr: Optional[Expr]) -> List[Expr]:
 
 def collect_referenced_tables(expr: Expr) -> Set[Optional[str]]:
     """收集表达式引用的表别名（None 表示未限定前缀的列）。"""
+    if isinstance(expr, CaseWhenExpr):
+        refs = set()
+        for cond, val in expr.whens:
+            refs |= collect_referenced_tables(cond) | collect_referenced_tables(val)
+        if expr.else_expr is not None:
+            refs |= collect_referenced_tables(expr.else_expr)
+        return refs
+    if isinstance(expr, WindowFuncExpr):
+        refs = set()
+        for child in expr.args + expr.partition_by + [ob.expr for ob in expr.order_by]:
+            refs |= collect_referenced_tables(child)
+        return refs
     if isinstance(expr, ColumnRefExpr):
         return {expr.table}
     if isinstance(expr, BinaryOpExpr):
@@ -91,7 +104,15 @@ def _collect_projected_cols(stmt: SelectStmt) -> Dict[str, Set[str]]:
     def walk(ex: Optional[Expr]) -> None:
         if ex is None:
             return
-        if isinstance(ex, ColumnRefExpr):
+        if isinstance(ex, CaseWhenExpr):
+            for cond, val in ex.whens:
+                walk(cond)
+                walk(val)
+            walk(ex.else_expr)
+        elif isinstance(ex, WindowFuncExpr):
+            for child in ex.args + ex.partition_by + [ob.expr for ob in ex.order_by]:
+                walk(child)
+        elif isinstance(ex, ColumnRefExpr):
             key = ex.table or "__DEFAULT__"
             cols_by_alias.setdefault(key, set()).add(ex.column)
         elif isinstance(ex, StarExpr):

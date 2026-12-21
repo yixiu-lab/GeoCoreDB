@@ -568,6 +568,9 @@ ORDER BY o.amount DESC;</textarea>
                   <option value="MATERIALIZATION">模式2：临时数据表法 (物化)</option>
                 </select>
               </label>
+              <label>优化器 <select id="optimizer-mode"><option value="CBO">CBO 代价优化</option><option value="RBO">RBO 规则对照</option></select></label>
+              <button class="btn" onclick="setPresetSQL('case_window')">CASE / 窗口函数</button>
+              <button class="btn" onclick="setPresetSQL('volcano_limit')">流式 LIMIT</button>
               <button class="btn btn-primary" onclick="runSQL()">执行 SQL</button>
               <button class="btn btn-mint" onclick="compareJoins()">三连接对比</button>
               <button class="btn btn-apricot" onclick="compareViews()">双视图对比</button>
@@ -627,6 +630,7 @@ ORDER BY o.amount DESC;</textarea>
             <label>交互模式：
               <select id="gis-mode">
                 <option value="PICK">浏览 / 点选采点</option>
+                <option value="DRAW">绘制服务片区（逐点点击）</option>
                 <option value="BUFFER">缓冲区分析 (点击画布)</option>
                 <option value="KNN">R-Tree KNN 最近邻 (K=3)</option>
               </select>
@@ -643,6 +647,17 @@ ORDER BY o.amount DESC;</textarea>
             <button class="btn" onclick="runKmeans()">K-Means++ 选址</button>
             <button class="btn" onclick="runShortestPath()">Dijkstra vs A*</button>
             <button class="btn" onclick="resetMapView()">重置视野</button>
+            <button class="btn btn-mint" onclick="finishAreaDrawing()">完成绘面</button>
+            <button class="btn" onclick="undoAreaVertex()">撤销顶点</button>
+            <button class="btn" onclick="cancelAreaDrawing()">取消绘面</button>
+            <button class="btn" onclick="exportGIS('geojson')">导出 GeoJSON</button>
+            <button class="btn" onclick="exportGIS('csv')">导出 CSV</button>
+          </div>
+          <div id="area-draw-form" style="display:none; margin-bottom:10px;" class="form-grid">
+            <input id="area-new-id" type="number" step="1" placeholder="片区 ID（必填）" />
+            <input id="area-new-name" placeholder="片区中文名称（必填）" />
+            <select id="area-new-level"><option>城区</option><option>郊区</option><option>全域</option></select>
+            <span id="area-draw-count">0 个顶点；至少需要 3 点</span>
           </div>
           <div class="canvas-container">
             <canvas id="gis-canvas"></canvas>
@@ -653,6 +668,8 @@ ORDER BY o.amount DESC;</textarea>
             <label><input type="checkbox" checked onchange="gisState.layers.labels=this.checked; drawGIS();" /> 质心与面积标注</label>
             <label><input type="checkbox" checked onchange="gisState.layers.companies=this.checked; drawGIS();" /> <span style="color:var(--blue-deep);">▲ OPC 企业</span></label>
             <label><input type="checkbox" checked onchange="gisState.layers.customers=this.checked; drawGIS();" /> <span style="color:var(--mint-deep);">● 客户点位</span></label>
+            <label><input type="checkbox" id="heat-enabled" onchange="toggleHeatmap(this.checked)" /> 订单金额热力图</label>
+            <span id="heat-legend" style="font-size:11px;"></span>
             <span style="margin-left:auto; color:var(--coral-deep);">◆ 珊瑚红高亮 = 越界异常订单客户</span>
           </div>
         </div>
@@ -738,6 +755,10 @@ ORDER BY o.amount DESC;</textarea>
     let catalogData = null;
     let gisState = {
       overview: null,
+      draftRing: [],
+      heatmap: null,
+      heatEnabled: false,
+      exportFeatures: null,
       scale: 1,
       offsetX: 0,
       offsetY: 0,
@@ -759,6 +780,7 @@ ORDER BY o.amount DESC;</textarea>
     let currentXiuTable = 'XIU_USER_ACCOUNT';
     let currentXiuRowsCache = {};
     let xiuEditState = null;
+    let workflowDefs = {};
 
     function switchWorkbench(id, btn) {
       document.querySelectorAll('.workbench').forEach(el => el.classList.remove('active'));
@@ -870,6 +892,10 @@ ORDER BY o.amount DESC;</textarea>
 
     function setPresetSQL(kind) {
       const presets = {
+        case_window: `SELECT o.order_id, CASE WHEN o.amount >= 2000 THEN '高额' ELSE '普通' END AS amount_class,
+ROW_NUMBER() OVER (PARTITION BY o.customer_id ORDER BY o.amount DESC,o.order_id) AS rn
+FROM S2_AI_ORDER o ORDER BY o.order_id;`,
+        volcano_limit: `SELECT c.customer_id,c.customer_name FROM S2_CUSTOMER c LIMIT 5;`,
         index_vs_scan: `SELECT order_id, product_id, customer_id, amount, order_date\nFROM S2_AI_ORDER\nWHERE amount >= 2000\nORDER BY amount DESC;`,
         three_joins: `SELECT c.company_name, p.product_name, o.amount, o.order_date\nFROM S2_OPC_COMPANY c\nJOIN S2_AI_PRODUCT p ON p.company_id = c.company_id\nJOIN S2_AI_ORDER o ON o.product_id = p.product_id\nORDER BY o.order_date DESC;`,
         subquery: `SELECT c.company_id, c.company_name, c.ai_direction\nFROM S2_OPC_COMPANY c\nWHERE EXISTS (\n  SELECT 1 FROM S2_AI_PRODUCT p WHERE p.company_id = c.company_id\n)\nAND c.area_id IN (SELECT area_id FROM S2_SERVICE_AREA WHERE area_level = '城区');`,
@@ -895,7 +921,7 @@ ORDER BY o.amount DESC;</textarea>
       try {
         const res = await apiFetch('/api/sql', {
           method: 'POST',
-          body: JSON.stringify({ sql, join_strategy, view_mode })
+          body: JSON.stringify({ sql, join_strategy, view_mode, optimizer_mode: document.getElementById("optimizer-mode").value })
         });
         showBanner('sql-msg', res.message || '执行成功');
         document.getElementById('m-time').textContent = `${res.elapsed_ms} ms`;
@@ -1096,6 +1122,7 @@ ORDER BY o.amount DESC;</textarea>
       gisState.dbscanOverlay = null;
       gisState.kmeansOverlay = null;
       gisState.pathOverlay = null;
+      gisState.exportFeatures = null;
       drawGIS();
     }
 
@@ -1216,6 +1243,10 @@ ORDER BY o.amount DESC;</textarea>
             lonIn.value = gisState.pickedCoord[0];
             latIn.value = gisState.pickedCoord[1];
           }
+          if (mode === 'DRAW') {
+            gisState.draftRing.push([Number(rawLon.toFixed(7)), Number(rawLat.toFixed(7))]);
+            updateAreaDrawing();
+          }
           if (mode === 'BUFFER') await runBufferAt(lon, lat);
           if (mode === 'KNN') await runKnnAt(lon, lat);
         }
@@ -1283,6 +1314,8 @@ ORDER BY o.amount DESC;</textarea>
           }
         });
       }
+
+      drawBOverlays(ctx, w, h);
 
       // 3. Andrew 凸包
       if (gisState.hullOverlay) {
@@ -1479,6 +1512,7 @@ ORDER BY o.amount DESC;</textarea>
         method: 'POST',
         body: JSON.stringify({ lon, lat, radius })
       });
+      setAnalysisFeatures('buffer', res);
       gisState.bufferOverlay = res;
       drawGIS();
       document.getElementById('gis-analysis-output').innerHTML = `
@@ -1493,6 +1527,7 @@ ORDER BY o.amount DESC;</textarea>
         method: 'POST',
         body: JSON.stringify({ lon, lat, k: 3 })
       });
+      setAnalysisFeatures('knn', res);
       gisState.knnOverlay = res;
       drawGIS();
       const list = res.results.map((r, i) => `<div style="margin-top:4px;">${i + 1}. <b>${r.company_name}</b> <span class="tag tag-blue">${r.distance}°</span></div>`).join('');
@@ -1501,6 +1536,7 @@ ORDER BY o.amount DESC;</textarea>
 
     async function runConvexHull() {
       const res = await apiFetch('/api/gis/convex-hull');
+      setAnalysisFeatures('hull', res);
       gisState.hullOverlay = res.areas;
       drawGIS();
       const html = res.areas.map(a =>
@@ -1511,6 +1547,7 @@ ORDER BY o.amount DESC;</textarea>
 
     async function runCrossAreaAudit() {
       const res = await apiFetch('/api/gis/audit-orders');
+      setAnalysisFeatures('audit', res);
       gisState.auditOverlay = res;
       drawGIS();
       const html = res.violations.map(v =>
@@ -1522,6 +1559,7 @@ ORDER BY o.amount DESC;</textarea>
 
     async function runVoronoi() {
       const res = await apiFetch('/api/gis/voronoi');
+      setAnalysisFeatures('voronoi', res);
       gisState.voronoiOverlay = res;
       drawGIS();
       document.getElementById('gis-analysis-output').innerHTML =
@@ -1531,6 +1569,7 @@ ORDER BY o.amount DESC;</textarea>
 
     async function runDelaunay() {
       const res = await apiFetch('/api/gis/delaunay');
+      setAnalysisFeatures('delaunay', res);
       gisState.delaunayOverlay = res;
       drawGIS();
       document.getElementById('gis-analysis-output').innerHTML =
@@ -1543,6 +1582,7 @@ ORDER BY o.amount DESC;</textarea>
         method: 'POST',
         body: JSON.stringify({ eps: 0.10, min_pts: 3, metric: 'euclidean' })
       });
+      setAnalysisFeatures('dbscan', res);
       gisState.dbscanOverlay = res;
       drawGIS();
       document.getElementById('gis-analysis-output').innerHTML =
@@ -1555,6 +1595,7 @@ ORDER BY o.amount DESC;</textarea>
         method: 'POST',
         body: JSON.stringify({ k: 4 })
       });
+      setAnalysisFeatures('kmeans', res);
       gisState.kmeansOverlay = res;
       drawGIS();
       const list = res.centers.map((c, i) => `<div>• 推荐站点 K${i + 1}: (${c[0].toFixed(4)}, ${c[1].toFixed(4)})</div>`).join('');
@@ -1567,6 +1608,7 @@ ORDER BY o.amount DESC;</textarea>
         method: 'POST',
         body: JSON.stringify({ start_idx: 0, goal_idx: -1, metric: 'haversine' })
       });
+      setAnalysisFeatures('path', res);
       gisState.pathOverlay = res;
       drawGIS();
       const names = res.astar.path_indices.map(i => res.nodes[i].company_name).join(' → ');
@@ -1586,7 +1628,7 @@ ORDER BY o.amount DESC;</textarea>
             <input id="s2-id" placeholder="企业ID (如 20)" type="number" />
             <input id="s2-name" placeholder="企业名称" />
             <input id="s2-dir" placeholder="AI 方向" />
-            <input id="s2-area" placeholder="片区ID (1-5)" type="number" value="2" />
+            <input id="s2-area" placeholder="所属片区 ID（请先创建片区）" type="number" />
             <input id="s2-lon" placeholder="经度" value="${gisState.pickedCoord[0]}" />
             <input id="s2-lat" placeholder="纬度" value="${gisState.pickedCoord[1]}" />
           </div>
@@ -1598,7 +1640,7 @@ ORDER BY o.amount DESC;</textarea>
             <input id="s2-id" placeholder="客户ID (如 30)" type="number" />
             <input id="s2-name" placeholder="客户名称" />
             <input id="s2-phone" placeholder="电话" />
-            <input id="s2-area" placeholder="片区ID (1-5)" type="number" value="2" />
+            <input id="s2-area" placeholder="所属片区 ID（请先创建片区）" type="number" />
             <input id="s2-lon" placeholder="经度" value="${gisState.pickedCoord[0]}" />
             <input id="s2-lat" placeholder="纬度" value="${gisState.pickedCoord[1]}" />
           </div>
@@ -1608,8 +1650,8 @@ ORDER BY o.amount DESC;</textarea>
         box.innerHTML = `
           <div class="form-grid">
             <input id="s2-oid" placeholder="订单ID (如 80)" type="number" />
-            <input id="s2-pid" placeholder="产品ID (如 2)" type="number" value="2" />
-            <input id="s2-cid" placeholder="客户ID (如 2)" type="number" value="2" />
+            <input id="s2-pid" placeholder="产品 ID" type="number" />
+            <input id="s2-cid" placeholder="客户 ID" type="number" />
             <input id="s2-amt" placeholder="金额" type="number" value="1299" />
           </div>
           <button class="btn btn-apricot" style="margin-top:8px;" onclick="submitS2('order')">创建 AI 订单</button>
@@ -1654,11 +1696,12 @@ ORDER BY o.amount DESC;</textarea>
                 PRODUCT_ID: Number(document.getElementById('s2-pid').value),
                 CUSTOMER_ID: Number(document.getElementById('s2-cid').value),
                 AMOUNT: Number(document.getElementById('s2-amt').value),
-                ORDER_DATE: '2026-12-16'
+                ORDER_DATE: new Date().toISOString().slice(0,10)
               }
             })
           });
         }
+        if (gisState.heatEnabled) await toggleHeatmap(true);
         showBanner('s2-form-msg', '写入成功并已同步 R-Tree / B+Tree 索引');
         await initGIS();
       } catch (e) {
@@ -1668,6 +1711,7 @@ ORDER BY o.amount DESC;</textarea>
 
     // --- 工作台 3: XIU 15 表全链路 ---
     async function initXIU() {
+      workflowDefs = await apiFetch("/api/workflows");
       await loadCatalog();
       await loadXiuChain('users');
     }
@@ -1709,13 +1753,14 @@ ORDER BY o.amount DESC;</textarea>
 
     function renderXiuTableBlock(tbl, rows) {
       currentXiuRowsCache[tbl] = rows;
-      if (!rows.length) return `<div style="margin-bottom:14px;"><h4>${tbl} (0行)</h4></div>`;
+      if (!rows.length) return `<div style="margin-bottom:14px;"><h4>${tbl}（暂无数据）</h4><button class="btn" onclick="currentXiuTable='${tbl}'; openXiuCreateModal()">新增记录</button></div>`;
       const cols = Object.keys(rows[0]);
       const pkCol = cols[0];
-      const ths = cols.map(c => `<th>${c}</th>`).join('') + '<th>操作</th>';
+      const ths = cols.map(c => `<th>${escapeHTML(c)}</th>`).join('') + '<th>操作</th>';
       const trs = rows.map((r, idx) => {
-        const tds = cols.map(c => `<td title="${r[c] ?? ''}">${r[c] ?? ''}</td>`).join('');
+        const tds = cols.map(c => `<td title="${escapeHTML(r[c] ?? '')}">${escapeHTML(r[c] ?? '')}</td>`).join('');
         return `<tr>${tds}<td style="white-space:nowrap;">
+          ${workflowButtons(tbl, r, idx)}
           <button class="btn btn-sm" onclick="openXiuEditModal('${tbl}', ${idx})">编辑</button>
           <button class="btn btn-sm" onclick="deleteXiuRow('${tbl}','${pkCol}',${r[pkCol]})">删除</button>
         </td></tr>`;
@@ -1780,16 +1825,7 @@ ORDER BY o.amount DESC;</textarea>
       const schema = await apiFetch(`/api/tables/${tbl}/schema`);
       document.getElementById('xiu-modal-title').textContent = `新增记录 → ${tbl}`;
       const fields = document.getElementById('xiu-modal-fields');
-      fields.innerHTML = schema.columns.map((c, idx) => {
-        const isPk = idx === 0 && schema.primary_key.includes(c.name);
-        const val = prefill[c.name] !== undefined ? prefill[c.name] : '';
-        return `
-          <div>
-            <label style="font-size:11.5px; color:var(--muted);">${c.name}${isPk ? ' (留空自动SEQ)' : ''}</label>
-            <input data-col="${c.name}" value="${val}" style="width:100%;" placeholder="${c.default_expr || c.data_type}" />
-          </div>
-        `;
-      }).join('');
+      await renderXiuFields(tbl, schema, prefill, false);
       document.getElementById('xiu-modal').style.display = 'flex';
     }
 
@@ -1804,16 +1840,7 @@ ORDER BY o.amount DESC;</textarea>
 
       document.getElementById('xiu-modal-title').textContent = `编辑记录 → ${tbl}`;
       const fields = document.getElementById('xiu-modal-fields');
-      fields.innerHTML = schema.columns.map(c => {
-        const isPk = schema.primary_key.includes(c.name);
-        const val = row[c.name] !== null && row[c.name] !== undefined ? row[c.name] : '';
-        return `
-          <div>
-            <label style="font-size:11.5px; color:var(--muted);">${c.name}${isPk ? ' (主键锁定)' : ''}</label>
-            <input data-col="${c.name}" value="${String(val).replace(/"/g, '&quot;')}" ${isPk ? 'disabled' : ''} style="width:100%;" />
-          </div>
-        `;
-      }).join('');
+      await renderXiuFields(tbl, schema, row, true);
       document.getElementById('xiu-modal').style.display = 'flex';
     }
 
@@ -1823,10 +1850,13 @@ ORDER BY o.amount DESC;</textarea>
     }
 
     async function submitXiuModal() {
-      const inputs = document.querySelectorAll('#xiu-modal-fields input');
+      const inputs = document.querySelectorAll('#xiu-modal-fields input, #xiu-modal-fields select');
+      if ([...inputs].some(inp => !inp.disabled && !inp.reportValidity())) return;
       const data = {};
       inputs.forEach(inp => {
-        if (!inp.disabled && inp.value.trim() !== '') data[inp.dataset.col] = inp.value.trim();
+        if (inp.disabled) return;
+        if (inp.value.trim() !== '') data[inp.dataset.col] = inp.value.trim();
+        else if (xiuEditState && inp.dataset.nullable === 'true') data[inp.dataset.col] = null;
       });
       try {
         if (xiuEditState) {
@@ -1850,6 +1880,190 @@ ORDER BY o.amount DESC;</textarea>
       }
     }
 
+    // B workbench: editable polygon drafts, radial heat layer and portable exports.
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function updateAreaDrawing() {
+      document.getElementById('area-draw-count').textContent = `${gisState.draftRing.length} 个顶点；至少需要 3 点`;
+      drawGIS();
+    }
+    function undoAreaVertex() { gisState.draftRing.pop(); updateAreaDrawing(); }
+    function cancelAreaDrawing() {
+      gisState.draftRing = [];
+      document.getElementById('gis-mode').value = 'PICK';
+      document.getElementById('area-draw-form').style.display = 'none';
+      updateAreaDrawing();
+    }
+    async function finishAreaDrawing() {
+      try {
+        const id = document.getElementById('area-new-id').value;
+        if (!id || !Number.isInteger(Number(id))) throw new Error('请填写整数片区 ID');
+        const res = await apiFetch('/api/gis/service-areas', {method:'POST', body:JSON.stringify({
+          area_id:Number(id), area_name:document.getElementById('area-new-name').value,
+          area_level:document.getElementById('area-new-level').value, points:gisState.draftRing
+        })});
+        cancelAreaDrawing();
+        await initGIS(); await loadCatalog();
+        showBanner('s2-form-msg', '服务片区已保存，空间索引已同步');
+      } catch(e) { showBanner('s2-form-msg', e.message, true); }
+    }
+    document.getElementById('gis-mode').addEventListener('change', e => {
+      document.getElementById('area-draw-form').style.display = e.target.value === 'DRAW' ? 'grid' : 'none';
+    });
+    async function toggleHeatmap(enabled) {
+      gisState.heatEnabled = enabled;
+      try {
+        if (enabled) gisState.heatmap = await apiFetch('/api/gis/order-heatmap');
+        const res = gisState.heatmap;
+        document.getElementById('heat-legend').textContent = enabled && res ?
+          `浅→深：0～${res.max_amount.toFixed(2)} 元；合计 ${res.total_amount.toFixed(2)} 元` : '';
+        drawGIS();
+      } catch(e) { showBanner('s2-form-msg', e.message, true); }
+    }
+    function drawBOverlays(ctx, w, h) {
+      ctx.save();
+      if (gisState.heatEnabled && gisState.heatmap) {
+        gisState.heatmap.points.forEach(p => {
+          if (p.weight <= 0) return;
+          const [x,y] = worldToScreen(...p.coord, w,h);
+          const radius = 28 + 28 * Math.sqrt(p.weight);
+          const g = ctx.createRadialGradient(x,y,0,x,y,radius);
+          g.addColorStop(0, `rgba(210,65,48,${0.15+0.55*p.weight})`);
+          g.addColorStop(0.45, `rgba(241,163,60,${0.35*p.weight})`);
+          g.addColorStop(1,'rgba(241,163,60,0)');
+          ctx.fillStyle = g; ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+        });
+      }
+      if (gisState.draftRing.length) {
+        ctx.strokeStyle='#C97B36'; ctx.fillStyle='rgba(226,180,117,.18)'; ctx.lineWidth=2;
+        ctx.beginPath();
+        gisState.draftRing.forEach((p,i) => {
+          const [x,y]=worldToScreen(...p,w,h); if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y);
+        });
+        if(gisState.draftRing.length>=3) {ctx.closePath();ctx.fill();} ctx.stroke();
+        gisState.draftRing.forEach((p,i) => {
+          const [x,y]=worldToScreen(...p,w,h); ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+          ctx.fillStyle='#C97B36';ctx.fill();ctx.fillText(String(i+1),x+6,y-5);
+        });
+      }
+      ctx.restore();
+    }
+    function sdoGeoJSON(g) {
+      if (!g) return null;
+      if (g.type && g.coordinates) return g;
+      if (g.sdo_gtype === 2001) return {type:'Point',coordinates:g.sdo_point.slice(0,2)};
+      const pts=[];
+      for(let i=0;i<(g.sdo_ordinates||[]).length;i+=2) pts.push(g.sdo_ordinates.slice(i,i+2));
+      return {type:g.sdo_gtype===2003?'Polygon':'LineString',coordinates:g.sdo_gtype===2003?[pts]:pts};
+    }
+    function feature(geometry, properties={}) {return {type:'Feature',geometry,properties};}
+    function closedPolygon(points) {
+      if (!points || points.length<3) return null;
+      const pts=points.map(p=>p.slice());
+      if(JSON.stringify(pts[0])!==JSON.stringify(pts[pts.length-1])) pts.push(pts[0].slice());
+      return {type:'Polygon',coordinates:[pts]};
+    }
+    function setAnalysisFeatures(kind, res) {
+      const features=[];
+      const add=(g,p)=>features.push(feature(g,{analysis:kind,...p}));
+      if(kind==='buffer') {
+        if(res.geometry) add(res.geometry,{radius:res.radius,...{center:res.center}});
+        [...res.companies,...res.customers].forEach(r=>add(sdoGeoJSON(r.GEOM),{...r,GEOM:undefined}));
+      } else if(kind==='knn') {
+        res.results.forEach(r=> {
+          const row=gisState.overview.companies.find(c=>c.COMPANY_ID===r.company_id);
+          add(row?sdoGeoJSON(row.GEOM):null,r);
+        });
+      } else if(kind==='hull') res.areas.forEach(r=>add(closedPolygon(r.hull_coords),r));
+      else if(kind==='voronoi') res.cells.forEach(r=>add(closedPolygon(r.polygon),r));
+      else if(kind==='dbscan'||kind==='kmeans') {
+        res.points.forEach(r=>add({type:'Point',coordinates:r.coord},r));
+        (res.centers||[]).forEach((p,i)=>add({type:'Point',coordinates:p},{center:i}));
+      } else if(kind==='delaunay') {
+        const nodes=res.nodes;
+        res.triangles.forEach((t,i)=>add(closedPolygon(t.map(v=>nodes[v].coord)),{triangle:i}));
+        res.edges.forEach((e,i)=>add({type:'LineString',coordinates:e.map(v=>nodes[v].coord)},{edge:i}));
+      } else if(kind==='path') {
+        ['dijkstra','astar'].forEach(algorithm=> {
+          const path=res[algorithm]; const coords=path.path_indices.map(i=>res.nodes[i].coord);
+          add(coords.length>=2?{type:'LineString',coordinates:coords}:coords.length?{type:'Point',coordinates:coords[0]}:null,
+              {algorithm,distance:path.distance,nodes_expanded:path.nodes_expanded});
+        });
+      } else if(kind==='audit') res.violations.forEach(r=> {
+        const row=gisState.overview.customers.find(c=>c.CUSTOMER_ID===r.customer_id);
+        add(row?sdoGeoJSON(row.GEOM):null,r);
+      });
+      gisState.exportFeatures=features;
+    }
+    async function exportGIS(format) {
+      try {
+        let features=gisState.exportFeatures;
+        if (features === null) {
+          const o=gisState.overview;
+          features=o?[...o.areas,...o.companies,...o.customers].map(r=>feature(sdoGeoJSON(r.GEOM),{...r,GEOM:undefined})):[];
+        }
+        const response=await fetch('/api/gis/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({features,format})});
+        if(!response.ok) throw new Error((await response.json()).detail);
+        const url=URL.createObjectURL(await response.blob());
+        const a=document.createElement('a');a.href=url;a.download=`spatial-analysis.${format}`;a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+      } catch(e) {showBanner('s2-form-msg', e.message,true);}
+    }
+
+    async function renderXiuFields(tbl, schema, row, editing) {
+      const foreign=await apiFetch(`/api/tables/${tbl}/foreign-options`);
+      const fields=document.getElementById('xiu-modal-fields'); fields.replaceChildren();
+      for(const c of schema.columns) {
+        const wrap=document.createElement('div');const label=document.createElement('label');
+        label.textContent=c.name+(schema.primary_key.includes(c.name)?editing?'（主键锁定）':'（留空自动编号）':'');
+        let input;
+        if(foreign[c.name]) {
+          input=document.createElement('select');input.style.width='100%';
+          const fk=foreign[c.name];
+          input.add(new Option(fk.options.length?'请选择中文名称':`暂无关联记录，请先新增 ${fk.ref_table}`,''));
+          for(const option of fk.options) {
+            // A comment cannot be its own parent.
+            if(tbl==='XIU_POST_COMMENT' && c.name==='PARENT_COMMENT_ID' && option.value===row.COMMENT_ID) continue;
+            input.add(new Option(option.label,String(option.value)));
+          }
+          input.required=!c.nullable;
+        } else {
+          input=document.createElement('input');input.style.width='100%';
+          input.placeholder=c.default_expr||c.data_type;
+          input.required=!c.nullable&&!c.default_expr&&!schema.primary_key.includes(c.name);
+          if(c.data_type==='NUMBER') {input.type='number';input.step=c.scale?'any':'1';}
+        }
+        input.dataset.col=c.name; input.dataset.nullable=String(c.nullable);
+        input.value=row[c.name]??'';input.disabled=editing&&schema.primary_key.includes(c.name);
+        wrap.append(label,input);fields.append(wrap);
+      }
+    }
+    function workflowButtons(tbl,row,idx) {
+      const def=workflowDefs[tbl];if(!def) return '';
+      return (def.transitions[row[def.column]]||[]).map((target,i)=>
+        `<button class="btn btn-sm btn-mint" onclick="advanceWorkflow('${tbl}',${idx},${i})">${escapeHTML(target)}</button>`).join('');
+    }
+    async function advanceWorkflow(tbl, idx, next) {
+      try {
+        const row=currentXiuRowsCache[tbl][idx], def=workflowDefs[tbl];
+        const schema=await apiFetch(`/api/tables/${tbl}/schema`);
+        const pk=Object.fromEntries(schema.primary_key.map(k=>[k,row[k]]));
+        const res=await apiFetch(`/api/workflows/${tbl}/transition`,{method:'POST',body:JSON.stringify({pk,target:def.transitions[row[def.column]][next],expected:row[def.column]})});
+        showBanner('xiu-msg',`状态已流转，更新 ${res.changes.length} 条关联记录`);
+        await loadGenericXiuTable(tbl);await loadCatalog();
+      } catch(e) {showBanner('xiu-msg',e.message,true);}
+    }
+
+    // Algorithm errors (including an empty input set) remain visible in the UI.
+    for (const name of ['runBufferAt','runKnnAt','runConvexHull','runCrossAreaAudit','runVoronoi','runDelaunay','runDbscan','runKmeans','runShortestPath']) {
+      const execute = window[name];
+      window[name] = async (...args) => {
+        try { return await execute(...args); }
+        catch(e) { document.getElementById('gis-analysis-output').textContent = e.message; }
+      };
+    }
     loadCatalog();
   </script>
 </body>

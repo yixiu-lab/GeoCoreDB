@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections import deque
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional
 
 
@@ -128,7 +129,7 @@ class HashJoinOp(VolcanoOperator):
         self.left_key = left_key
         self.right_key = right_key
         self._ht: Dict[Any, List[Dict[str, Any]]] = {}
-        self._pending: List[Dict[str, Any]] = []
+        self._pending = deque()
 
     def open(self) -> None:
         self.tuples_produced = 0
@@ -159,7 +160,7 @@ class HashJoinOp(VolcanoOperator):
                 merged.update(rrow)
                 self._pending.append(merged)
         self.tuples_produced += 1
-        return self._pending.pop(0)
+        return self._pending.popleft()
 
     def close(self) -> None:
         self.left.close()

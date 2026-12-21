@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
-from geocoredb.query.optimizer import ExplainNode, RBOOptimizer, ScanPlan
+from geocoredb.query.optimizer import ExplainNode, RBOOptimizer, ScanPlan, split_conjuncts, collect_referenced_tables
 from geocoredb.query.parser import (
     BetweenExpr,
     BinaryOpExpr,
@@ -14,6 +14,8 @@ from geocoredb.query.parser import (
     Expr,
     LiteralExpr,
     SelectStmt,
+    StarExpr,
+    ExistsExpr, InSubqueryExpr, ScalarSubqueryExpr,
 )
 from geocoredb.storage.catalog import SystemCatalog
 
@@ -177,6 +179,7 @@ class CBOOptimizer:
         view_mode: Optional[str] = None,
     ) -> Tuple[ExplainNode, Dict[str, ScanPlan], List[Expr], str, Dict[str, Any]]:
         """执行 CBO 代价优化，返回带真实行数/代价估算的 Explain 树及最优连接策略。"""
+        self.stats_cache.clear()  # statistics must reflect writes since the previous statement
         _, scan_plans, residual_where, rbo_join = self.rbo.optimize(
             stmt, join_override=join_override, view_mode=view_mode
         )
@@ -213,17 +216,26 @@ class CBOOptimizer:
             _, total_est_rows, root = scan_entries[0]
             join_order = [scan_entries[0][0]]
         else:
-            # 贪心/动态规划思想：优先按估算基数从小到大组织左深连接树（保证外层结果等价）
-            ordered = sorted(scan_entries, key=lambda x: x[1])
+            # Enumerate left-deep join orders; preserve semantics when reordering is unsafe.
+            order, reorder_reason = self.choose_join_order(stmt, scan_entries, scan_plans, chosen_join)
+            by_alias = {entry[0]: entry for entry in scan_entries}
+            ordered = [by_alias[a] for a in order]
             join_order = [x[0] for x in ordered]
             cur_rows = ordered[0][1]
             root = ordered[0][2]
+            if chosen_join == "AUTO":
+                # One strategy is executed for this statement; compare total costs.
+                chosen_join = min(("HASH", "MERGE", "NL"), key=lambda st: sum(
+                    self.estimate_join_cost(ordered[i-1][1], ordered[i][1], st)[0]
+                    for i in range(1, len(ordered))))
             best_strat_overall = chosen_join
 
+            joined_aliases = [ordered[0][0]]
             for alias, r_rows, r_node in ordered[1:]:
                 j_cost, best_strat = self.estimate_join_cost(cur_rows, r_rows, chosen_join)
                 best_strat_overall = best_strat
-                out_rows = max(1.0, min(cur_rows, r_rows) * 1.2)
+                out_rows, _ = self.join_cardinality(joined_aliases, alias, cur_rows, r_rows, stmt, scan_plans)
+                joined_aliases.append(alias)
                 root = ExplainNode(
                     f"CBO::{best_strat}Join",
                     f"join_alias={alias}, in=({cur_rows:.1f}x{r_rows:.1f}), est_out={out_rows:.1f}",
@@ -268,5 +280,87 @@ class CBOOptimizer:
             "estimated_rows": round(total_est_rows, 1),
             "recommended_join_order": join_order,
             "selected_join_strategy": chosen_join,
+            "reorder_reason": reorder_reason if len(scan_entries) > 1 else "single table",
+            "search": "left-deep subset DP (<=10 tables), greedy thereafter",
         }
         return root, scan_plans, residual_where, chosen_join, cbo_meta
+
+
+    def can_reorder(self, stmt):
+        """Outer joins, unqualified columns and subqueries retain SQL order."""
+        if any(j.join_type != "INNER" for j in stmt.joins):
+            return False
+        def safe(obj):
+            if isinstance(obj, (ExistsExpr, InSubqueryExpr, ScalarSubqueryExpr)):
+                return False
+            if isinstance(obj, StarExpr):
+                return False
+            if isinstance(obj, ColumnRefExpr):
+                return obj.table is not None
+            if isinstance(obj, (list, tuple)):
+                return all(safe(x) for x in obj)
+            if is_dataclass(obj):
+                return all(safe(getattr(obj, f.name)) for f in fields(obj))
+            return True
+        # ORDER BY output aliases are evaluated after joining and do not affect safety.
+        output_names = {it.alias or (it.expr.column if isinstance(it.expr, ColumnRefExpr) else "") for it in stmt.items}
+        order_safe = all(safe(ob.expr) or (isinstance(ob.expr, ColumnRefExpr) and ob.expr.table is None and ob.expr.column in output_names) for ob in stmt.order_by)
+        return order_safe and safe(stmt.items) and safe(stmt.where) and safe(stmt.joins) and safe(stmt.group_by) and safe(stmt.having)
+
+    def join_cardinality(self, left_aliases, right_alias, left_rows, right_rows, stmt, plans):
+        selectivity = 1.0
+        connected = False
+        for j in stmt.joins:
+            for pred in split_conjuncts(j.on_cond):
+                refs = collect_referenced_tables(pred)
+                if right_alias in refs and refs <= set(left_aliases) | {right_alias} and refs & set(left_aliases):
+                    connected = True
+                    if (isinstance(pred, BinaryOpExpr) and pred.op == "="
+                            and isinstance(pred.left, ColumnRefExpr) and isinstance(pred.right, ColumnRefExpr)):
+                        ndvs = []
+                        for ref in (pred.left, pred.right):
+                            stats = self.stats_cache[plans[ref.table].table_name]
+                            cs = stats.columns.get(ref.column)
+                            ndvs.append(cs.ndv if cs else 10)
+                        selectivity *= 1 / max(ndvs)
+                    else:
+                        selectivity *= 0.3
+        return max(1.0, left_rows * right_rows * selectivity), connected
+
+    def choose_join_order(self, stmt, entries, plans, strategy):
+        original = [x[0] for x in entries]
+        if not self.can_reorder(stmt):
+            return original, "preserved: outer join, star, unqualified column or subquery"
+        n = len(entries)
+        # dp[subset] = (cost, estimated rows, alias order)
+        dp = {1 << i: (e[2].cost_estimate, e[1], [e[0]]) for i, e in enumerate(entries)}
+        if n > 10:
+            order = [min(entries, key=lambda e: e[1])[0]]
+            remaining = set(original) - set(order)
+            rows = next(e[1] for e in entries if e[0] == order[0])
+            while remaining:
+                choices = []
+                for alias, nr, node in entries:
+                    if alias not in remaining:
+                        continue
+                    out, linked = self.join_cardinality(order, alias, rows, nr, stmt, plans)
+                    cost, _ = self.estimate_join_cost(rows, nr, strategy)
+                    choices.append((not linked, cost + out, alias, out))
+                _, _, alias, rows = min(choices)
+                order.append(alias)
+                remaining.remove(alias)
+            return order, "greedy cost search"
+        for size in range(1, n):
+            for mask, (cost, rows, order) in list(dp.items()):
+                if mask.bit_count() != size:
+                    continue
+                for i, (alias, nr, node) in enumerate(entries):
+                    if mask & (1 << i):
+                        continue
+                    out, linked = self.join_cardinality(order, alias, rows, nr, stmt, plans)
+                    step, _ = self.estimate_join_cost(rows, nr, strategy)
+                    candidate = (cost + node.cost_estimate + step + out, out, order + [alias])
+                    target = mask | (1 << i)
+                    if target not in dp or candidate[0] < dp[target][0]:
+                        dp[target] = candidate
+        return dp[(1 << n) - 1][2], "minimum estimated cost over left-deep orders"

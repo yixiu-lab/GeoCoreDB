@@ -596,16 +596,23 @@ class _Parser:
     def _parse_case_when(self) -> CaseWhenExpr:
         self.expect_kw("CASE")
         whens: List[Tuple[Expr, Expr]] = []
+        base = None if self.peek().value == "WHEN" else self.parse_expr()
         while self.match_kw("WHEN"):
             cond = self.parse_expr()
+            if base is not None:
+                cond = BinaryOpExpr("=", base, cond)
             self.expect_kw("THEN")
             res = self.parse_expr()
             whens.append((cond, res))
+        if not whens:
+            raise SQLSyntaxError("CASE requires at least one WHEN")
         else_expr = self.parse_expr() if self.match_kw("ELSE") else None
         self.expect_kw("END")
         return CaseWhenExpr(whens=whens, else_expr=else_expr)
 
     def _parse_window_over(self, func_name: str, args: List[Expr]) -> WindowFuncExpr:
+        if func_name not in ("ROW_NUMBER", "RANK", "DENSE_RANK") or args:
+            raise SQLSyntaxError("Supported windows: ROW_NUMBER(), RANK(), DENSE_RANK()")
         self.expect_op("(")
         part_by: List[Expr] = []
         if self.match_kw("PARTITION"):
