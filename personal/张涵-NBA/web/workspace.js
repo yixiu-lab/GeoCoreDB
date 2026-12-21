@@ -35,7 +35,7 @@ function composeWorkspace(){
   const directory=document.createElement('section');directory.className='table-directory';directory.innerHTML='<div class="directory-label">数据表目录 <small>9</small></div>'+Object.entries(state.schema).map(([name,schema])=>`<button class="${name===state.table?'current':''}" data-table-link="${name}"><span>${esc(schema.label)}<small>${esc(name)}</small></span><b>${state.snapshot[name].length}</b></button>`).join('');
   const body=document.createElement('section');body.className='management-body';workspace.append(directory,body);body.append(filter);if(tbl)body.append(tbl);
   const count=Object.keys(state.schema[state.table].fields).length;body.insertAdjacentHTML('afterbegin',`<div class="management-heading"><div><h2>${esc(state.schema[state.table].label)}</h2><p>${esc(state.table)} <span>主键 id · ${count} 个字段</span></p></div><span class="table-state">可维护</span></div>`);
-  document.querySelectorAll('[data-table-link]').forEach(b=>b.onclick=()=>{state.table=b.dataset.tableLink;render()});
+  document.querySelectorAll('[data-table-link]').forEach(b=>b.onclick=()=>{selectTable(b.dataset.tableLink)});
  }
  if(state.page==='arenas'){
   const map=content.querySelector('.map');const wrapper=document.createElement('div');wrapper.className='arena-layout';map.before(wrapper);wrapper.append(map);

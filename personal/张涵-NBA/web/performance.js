@@ -3,10 +3,10 @@ function performanceExperience(){
  document.title='张涵-NBA · 球员与赛季档案';
  const brand=$('.brand b');if(brand&&!brand.dataset.named){brand.innerHTML='张涵-NBA<span>BASKETBALL ARCHIVE</span>';brand.dataset.named='true'}
  $('.pageheading .eyebrow').textContent='张涵-NBA / '+String(Object.keys(labels).indexOf(state.page)+1).padStart(2,'0');
- const controls=$('.pageheading .controls');if(['players','rankings','manage'].includes(state.page)){
+ const controls=$('.pageheading .controls');if(state.page==='manage'){
   const button=document.createElement('button');button.className='btn';button.textContent='＋ 录入 / 修改表现';button.onclick=()=>openPerformance();controls.append(button);
  }
- document.querySelectorAll('.player').forEach((card,i)=>{const r=state.rows[i];if(!r)return;card.querySelector('.player-body').insertAdjacentHTML('beforeend','<button class="score-edit">编辑本季表现 <span>↗</span></button>');card.querySelector('.score-edit').onclick=e=>{e.stopPropagation();openPerformance(r.id,r.stint_id)}});
+
  $('.team-directory .block-title>span')?.replaceChildren(document.createTextNode(state.snapshot.teams.length+' TEAMS'));
  const intro=$('.archive-guide');if(intro)intro.querySelector('[data-open-page="manage"] small').textContent='按球员和赛季直接维护表现';
  const edit=$('#new');if(edit){const original=edit.onclick;edit.onclick=()=>{original();const id=$('#edit-form [name="id"]');if(id&&!id.value){const prefixes={players:'P',teams:'T',arenas:'A',seasons:'S',profiles:'',stints:'ST',stats:'X',awards:'AW',honors:'H'};if(state.table!=='profiles')id.value=(prefixes[state.table]||'R')+'_CUSTOM_'+crypto.randomUUID().slice(0,8)} }}

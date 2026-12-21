@@ -30,3 +30,86 @@ dialog{border-radius:12px;padding:27px;box-shadow:0 20px 90px #28352344}dialog[o
 /* 张涵-NBA / 直接维护球员赛季表现 */
 .brand b{font-size:18px;letter-spacing:1px}.brand span{font-size:7px;letter-spacing:1px}.score-edit{display:flex;justify-content:space-between;width:100%;border:1px solid #dad7cb;border-radius:5px;background:#f1eee4;color:#a28257;font-size:10px;padding:7px 9px;margin-top:12px}.score-edit:hover{background:#eae3d6;border-color:#b8a586}.performance-intro{font-size:11px;color:#8d927e;line-height:1.9;margin:0 0 20px}.performance-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.performance-fields label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#858b76}.performance-fields select,.performance-fields input{width:100%;background:#fcfcf5;border:1px solid #d1d7c3;color:#6d765e}.performance-state{border:1px dashed #d6cbb5;background:#f3eee1;border-radius:6px;font-size:10px;color:#a38b64;padding:12px;margin:20px 0}.performance-state.existing{background:#edf1e4;border-color:#c0ccb0;color:#8b9a74}.performance-values{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.performance-values>label{font-size:10px;color:#929a7d;background:#f0f3e8;border:1px solid #d7dfc7;border-radius:8px;padding:13px 12px}.performance-values label>div{display:flex;align-items:baseline;gap:3px;margin-top:9px}.performance-values input{width:100%;min-width:0;border:0;background:none;outline:none;font-size:26px;padding:0;color:#69765a;font-variant-numeric:tabular-nums;min-height:39px}.performance-values input:focus{box-shadow:0 2px #ac8c60;outline:none}.performance-values label span{font-size:9px;color:#a4ae91}.performance-fields input:disabled{background:#e9edde;color:#9ca98a}.dossier-top{gap:8px}.dossier-top>span{flex:1}
 @media(max-width:750px){.performance-fields{grid-template-columns:1fr;gap:12px}.performance-values{grid-template-columns:1fr 1fr}.performance-values input{font-size:25px}.performance-state{font-size:9px}.dossier-top{flex-wrap:wrap}.dossier-top>span{width:100%;flex-basis:100%;margin-bottom:5px}.brand b{font-size:20px}.score-edit{font-size:9px}}
+
+/* 浏览和维护共用同一套档案色板 */
+#switch-desk{display:inline-flex;align-items:center;justify-content:center;background:#292826;color:#fff9ef;text-decoration:none;padding:0 16px;min-height:36px;border-radius:7px;font-size:13px;white-space:nowrap;transition:background .18s}
+#switch-desk:hover{background:#92451f}
+#desk-name{font-size:12px;letter-spacing:.03em;color:#875332}
+[data-desk=client] nav :is([data-page=manage],[data-page=engine]),
+[data-desk=admin] nav button:not([data-page=manage],[data-page=engine]),
+[data-desk=admin] :is(#global-search,.sidebarfoot,#compare-tray,.management-body .record-count),
+.pageheading .eyebrow{display:none!important}
+body .pageheading{margin-bottom:22px}
+body .pageheading h1{margin-top:0}
+body nav button{min-height:46px}
+body .spotlight{display:flex;flex-direction:column}
+body .spotlight-stats{margin-top:auto}
+body .jersey-large{background:transparent}
+body .spotlight .jersey-large svg{filter:drop-shadow(0 10px 10px #36291620)}
+body .spotlight{background:linear-gradient(112deg,#f6f0e5,#e4dacc)}
+body .spotlight-stats{background:#ded4c4aa}
+body .leader-panel,body .spotlight,body .management-layout{border-radius:14px}
+[data-desk=admin] aside{overflow-y:auto;scrollbar-width:thin}
+[data-desk=admin] aside nav button{padding-block:10px;min-height:40px}
+[data-desk=admin] .management-layout{display:block;overflow:visible}
+[data-desk=admin] .management-body{min-width:0;padding:16px 20px 20px}
+[data-desk=admin] .management-body .filterbar{display:none}
+[data-desk=admin] .management-body .tablewrap{max-height:calc(100vh - 302px);min-height:230px;overflow:auto}
+.management-body td:last-child,.management-body th:last-child{position:sticky;right:0;background:#fbfaf7;box-shadow:-1px 0 #dedbd5;white-space:nowrap}
+.management-body thead th{position:sticky;top:0;z-index:2;background:#eeebe6}
+.management-body thead th:last-child{z-index:3}
+.management-body button[data-score]{color:#92451f;font-weight:bold}
+.management-body .fields-info{font-size:12px;color:#736250;border-bottom:1px solid #ece8e1;padding-bottom:12px;margin-bottom:12px}
+.fields-info summary{cursor:pointer;width:fit-content}
+.fields-info .schema-tags{margin:12px 0 0}
+body aside .table-directory{display:flex;flex-direction:column;background:none;color:#eee6db;border:0;border-top:1px solid #ffffff26;margin-top:16px;padding:10px 0;gap:3px}
+body aside .table-directory .directory-label{color:#bcb6af;margin:4px 12px;padding:4px 0}
+body aside .table-directory button{color:#dfdbd6;background:none;display:flex;width:100%;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:6px;min-height:38px;font-size:13px;margin:0}
+body aside .table-directory button:is(.current,:hover){color:#ffca99;background:#ffffff10}
+body aside .table-directory button b{color:inherit;font-size:12px;font-variant-numeric:tabular-nums}
+body aside .table-directory small{display:none}
+@media(max-width:940px){
+ body aside .table-directory{display:none}
+ [data-desk=admin] .management-body .filterbar{display:flex;margin:0 0 12px}
+ [data-desk=admin] .management-body #table{display:block;width:100%}
+ body main header{display:flex;justify-content:space-between}
+ body .header-right{display:flex;margin-left:auto}
+ body .header-right .online{display:none}
+ body .management-body .tablewrap{max-height:60vh}
+}
+@media(max-width:750px){
+ body main header{display:flex!important;min-height:52px;padding:8px 16px}
+ body main .crumb{display:flex;gap:6px;align-items:center}
+ body main .crumb span,body main .crumb #desk-name,body #global-search{display:none}
+ body #switch-desk{min-height:33px;font-size:12px}
+ [data-desk=admin] .management-body{padding:12px}
+ [data-desk=admin] .management-body td:last-child,[data-desk=admin] .management-body th:last-child{position:static}
+ body .pageheading .controls{flex-wrap:wrap}
+ body nav{display:flex;justify-content:space-around}
+ body nav button{padding-inline:6px;min-width:0;font-size:12px}
+}
+.score-history{display:flex;align-items:center;gap:16px;margin:auto 24px 18px;font-size:12px;color:#745b45}
+.score-history button{flex:1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:none;border:none;padding:6px 0;color:inherit;font-size:11px;gap:5px;cursor:pointer}
+.score-history i{height:3px;display:block;background:#bda68c;border-radius:3px;margin-right:auto}
+.score-history button:is(:hover,[aria-pressed=true]){color:#973e10}
+.score-history button:is(:hover,[aria-pressed=true]) i{background:#ae5729}
+.score-history button b{font-size:13px}
+@media(max-width:1150px){
+ .score-history{gap:10px;margin:12px 16px}
+ .score-history strong{display:none}
+ .score-history button span{width:100%;text-align:left}
+}
+@media(max-width:750px){
+ .management-body table.scores-grid,.scores-grid tbody{display:block;min-width:0;width:100%}
+ .scores-grid thead{display:none}
+ .scores-grid tbody tr:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:12px 8px;border-bottom:1px solid #ddd7ce}
+ .scores-grid tbody tr[hidden]{display:none}
+ .management-body table.scores-grid tbody tr td{border:0;padding:6px 4px;box-shadow:none;background:none;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+ .scores-grid td:first-child{grid-column:span 2;font-weight:bold}
+ .scores-grid td:nth-child(3){font-size:11px!important}
+ .scores-grid td:nth-child(n+4):nth-child(-n+7)::before{content:attr(data-caption);display:block;font-size:11px;color:#766353;margin-bottom:4px}
+ .scores-grid td:nth-child(8){display:none}
+ .scores-grid td:last-child{grid-column:1/-1;display:flex;justify-content:end;gap:6px}
+ .scores-grid td:last-child button{min-width:56px;min-height:34px}
+ .scores-grid td:last-child button[data-score]{margin-right:auto;background:#984a25;color:white}
+}

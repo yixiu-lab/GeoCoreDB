@@ -19,6 +19,8 @@ function card(r,i){return `<article class="player" data-player="${esc(r.id)}" ro
 function table(rows,columns,edit=false){if(!rows.length)return '<div class="empty">没有符合条件的记录。试试其他查询条件。</div>';columns=columns||Object.keys(rows[0]);return `<div class="tablewrap"><table><thead><tr>${columns.map(k=>`<th>${esc(names[k]||k)}</th>`).join('')}${edit?'<th>操作</th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${columns.map(k=>`<td>${esc(r[k])}</td>`).join('')}${edit?`<td><button data-edit="${i}">编辑</button><button data-delete="${i}">删除</button></td>`:''}</tr>`).join('')}</tbody></table></div>`}
 async function refresh(){state.snapshot=await API.snapshot();state.schema=await API.schema()}
 async function render(){
+ let managementRows=[];
+ syncDesk();
  const version=++renderVersion;const content=$('#content');content.style.minHeight=Math.min(content.offsetHeight,1600)+'px';content.innerHTML='<div class="loading-state" role="status" aria-label="正在加载"><div class="loading-line"></div><div class="loading-line"></div><div class="loading-line"></div></div>';$('#breadcrumb').textContent=labels[state.page];
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));
  try{
@@ -42,8 +44,9 @@ async function render(){
   $('#nearby').onclick=async()=>{try{const r=await API.query('spatial',{lon:$('#lon').value,lat:$('#lat').value,radius:$('#radius').value});$('#nearby-result').innerHTML=table(r.rows,['name','city','distance_km'])+`<div class="trace">${esc(r.trace)}</div>`}catch(e){fail(e)}};
  }else if(state.page==='manage'){
   const r=await API.query('table',{table:state.table});if(version!==renderVersion)return;
-  content.innerHTML=heading('让档案持续生长。','维护所有实体与关联关系；主键、外键与唯一性由文件引擎检查。')+`<div class="controls"><select id="table">${Object.entries(state.schema).map(([k,v])=>`<option value="${k}">${esc(v.label)} / ${k}</option>`).join('')}</select><button class="btn" id="new">＋ 新建记录</button><span class="record-count">${r.rows.length} 条记录</span></div>${table(r.rows,Object.keys(state.schema[state.table].fields),true)}<p class="note">修改会写入新的数据代并重建索引；删除被引用的记录会返回外键错误。</p>`;
-  $('#table').value=state.table;$('#table').onchange=()=>{state.table=$('#table').value;render()};$('#new').onclick=()=>editRecord();
+  managementRows=r.rows;
+  content.innerHTML=heading('让档案持续生长。','维护所有实体与关联关系；主键、外键与唯一性由文件引擎检查。')+`<div class="controls"><select id="table">${Object.entries(state.schema).map(([k,v])=>`<option value="${k}">${esc(v.label)} / ${k}</option>`).join('')}</select><button class="btn" id="new">＋ 新建记录</button><span class="record-count">${r.rows.length} 条记录</span></div>${managementTable(r.rows)}<p class="note">删除前请先检查关联记录。</p>`;
+  $('#table').value=state.table;$('#table').onchange=()=>{selectTable($('#table').value)};$('#new').onclick=()=>editRecord();
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecord(r.rows[Number(b.dataset.edit)]));
   document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const row=r.rows[Number(b.dataset.delete)];if(confirm(`确定删除 ${row.id}？此操作会检查关联引用。`)){try{await API.mutate({table:state.table,operation:'delete',id:row.id});await refresh();render();toast('记录已删除')}catch(e){fail(e)}}});
  }else if(state.page==='engine'){
@@ -52,7 +55,7 @@ async function render(){
  }
  $('#season')?.addEventListener('change',()=>{state.season=$('#season').value;render()});
  document.querySelectorAll('[data-player]').forEach(el=>{el.onclick=()=>showPlayer(el.dataset.player);el.onkeydown=e=>{if(e.key==='Enter')el.click()}});
- if(typeof enhancePage==='function')enhancePage();
+ enhancePage();arrangeDesk(managementRows);
  }catch(e){if(version!==renderVersion)return;content.innerHTML=`<div class="empty error">加载失败：${esc(e.message)}<br><button class="btn" id="retry">重试</button></div>`;$('#retry').onclick=async()=>{await refresh();render()}}
 }
 function openModal(title,html){$('#modal-title').textContent=title;$('#modal-content').innerHTML=html;$('#modal').showModal()}
@@ -61,4 +64,100 @@ function editRecord(row){return refinedEditor(row);}
 function download(rows){if(!rows.length)return toast('没有可导出的数据');const keys=Object.keys(rows[0]);const cell=v=>'"'+String(v??'').replace(/^[=+@-]/,"' $&").replace(/"/g,'""')+'"';const csv='\ufeff'+[keys,...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='nba-atlas-demo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function navigate(page){state.page=page;state.q='';state.team='';state.position='';render();window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.page));$('#close-modal').onclick=()=>$('#modal').close();
-(async()=>{try{await refresh();await render()}catch(e){$('#content').innerHTML=`<div class="empty error">无法连接服务：${esc(e.message)}。请运行 server.py。</div>`}})();
+(async()=>{try{await refresh();readDesk();window.addEventListener('hashchange',()=>{readDesk();render();window.scrollTo(0,0)});await render()}catch(e){$('#content').innerHTML=`<div class="empty error">无法连接服务：${esc(e.message)}。请运行 server.py。</div>`}})();
+function readDesk(){
+ const [page,key]=location.hash.slice(1).split('/');
+ state.page=Object.hasOwn(labels,page)?page:'overview';
+ if(page==='manage'&&Object.hasOwn(state.schema,key))state.table=key;
+ state.q=state.team=state.position='';
+ if($('#modal').open)$('#modal').close();
+}
+function selectTable(key){
+ state.table=key;
+ render();
+ window.scrollTo(0,0);
+}
+let lastClient='overview';
+function syncDesk(){
+ const admin=['manage','engine'].includes(state.page);
+ if(!admin)lastClient=state.page;
+ document.body.dataset.desk=admin?'admin':'client';
+ $('aside .table-directory')?.remove();
+ $('.navlabel').textContent=admin?'管理工具':'档案目录';
+ $('#desk-name').textContent=admin?'管理端':'球迷客户端';
+ const link=$('#switch-desk');
+ link.href='#'+(admin?lastClient:'manage/'+state.table);
+ link.textContent=admin?'返回客户端 ↗':'数据管理 ↗';
+ const route='#'+state.page+(state.page==='manage'?'/'+state.table:'');
+ if(location.hash!==route)history.replaceState(null,'',route);
+}
+
+// 展示关联信息，保留原数组顺序和编辑按钮使用的行号。
+const tableFilters=new Map();
+function managementTable(rows){
+
+ const columns=Object.keys(state.schema[state.table].fields);
+ if(state.table!=='stats')return table(rows,columns,true);
+ const index=key=>new Map(state.snapshot[key].map(item=>[item.id,item]));
+ const stints=index('stints'),players=index('players'),teams=index('teams'),seasons=index('seasons');
+ const display=rows.map(row=>{
+  const s=stints.get(row.stint_id);
+  return {...row,球员:players.get(s?.player_id)?.name||row.stint_id,
+   球队:teams.get(s?.team_id)?.abbr||'—',赛季:seasons.get(s?.season_id)?.name.replace(' 教学赛季','')||'—'};
+ });
+ return table(display,['球员','球队','赛季',...columns.filter(k=>k!=='stint_id'&&k!=='id'),'id'],true);
+}
+function arrangeDesk(managementRows){
+ document.title='张涵-NBA · '+labels[state.page];
+ if(state.page==='overview'){
+  const focus=$('.spotlight [data-dossier]');
+  if(focus){
+   const history=playerHistory(focus.dataset.dossier);
+   const peak=Math.max(1,...history.map(item=>item.points));
+   $('.spotlight-stats').insertAdjacentHTML('beforebegin',`<div class="score-history"><strong>历季场均得分</strong>${history.map(item=>`<button data-year="${esc(item.season_id)}" aria-pressed="${item.season_id===state.season}" title="切换至${esc(item.season)}"><span>${esc(item.year)}</span><b>${Number(item.points).toFixed(1)}</b><i style="width:${100*item.points/peak}%"></i></button>`).join('')}</div>`);
+   document.querySelectorAll('[data-year]').forEach(btn=>btn.onclick=()=>{state.season=btn.dataset.year;render()});
+  }
+ }
+ if(state.page!=='manage')return;
+ const dir=$('.table-directory'),body=$('.management-body');
+ $('aside nav').after(dir);
+ const head=body.querySelector('.management-heading');
+ const count=state.snapshot[state.table].length;
+ $('.pageheading h1').textContent=state.schema[state.table].label;
+ $('.pageheading p').textContent=state.table.toUpperCase()+'   /   '+count+' 条记录';
+ $('#breadcrumb').textContent='数据管理 / '+state.schema[state.table].label;
+ const controls=$('.pageheading .controls');
+ controls.lastElementChild.classList.add('secondary');
+ controls.append($('#new'));
+ const details=document.createElement('details');
+ details.className='fields-info';
+ details.innerHTML='<summary>字段说明 · '+Object.keys(state.schema[state.table].fields).length+'</summary>';
+ details.append(body.querySelector('.schema-tags'));
+ head.replaceWith(details);
+ const tools=body.querySelector('.table-tools');
+ if(tools){
+  const input=$('#table-find'),key=state.table;
+  input.addEventListener('input',()=>tableFilters.set(key,input.value));
+  if(tableFilters.get(key)){
+   input.value=tableFilters.get(key);
+   input.dispatchEvent(new Event('input'));
+  }
+  $('#table-find').placeholder=state.table==='stats'?'搜索球员、球队或赛季':'搜索当前表格';
+  if(state.table==='stats'){
+   const grid=body.querySelector('table');
+   grid.classList.add('scores-grid');
+   const captions=Array.from(grid.tHead.rows[0].cells,cell=>cell.textContent.replace(' ↕',''));
+   const byId=new Map(state.snapshot.stints.map(s=>[s.id,s]));
+   for(const btn of body.querySelectorAll('[data-edit]')){
+    Array.from(btn.closest('tr').cells).forEach((cell,i)=>cell.dataset.caption=captions[i]);
+    const stint=byId.get(managementRows[btn.dataset.edit]?.stint_id);
+    if(!stint)continue;
+    const quick=document.createElement('button');
+    quick.textContent='改分';
+    quick.dataset.score=stint.id;
+    quick.onclick=()=>openPerformance(stint.player_id,stint.id);
+    btn.before(quick);
+   }
+  }
+ }
+}
