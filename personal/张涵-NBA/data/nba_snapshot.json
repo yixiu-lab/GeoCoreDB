@@ -1,0 +1,4531 @@
+{
+  "players": [
+    {
+      "id": "P001",
+      "name": "勒布朗·詹姆斯",
+      "english": "LeBron James",
+      "position": "SF",
+      "height_cm": 206,
+      "country": "USA"
+    },
+    {
+      "id": "P002",
+      "name": "斯蒂芬·库里",
+      "english": "Stephen Curry",
+      "position": "PG",
+      "height_cm": 188,
+      "country": "USA"
+    },
+    {
+      "id": "P003",
+      "name": "杰森·塔图姆",
+      "english": "Jayson Tatum",
+      "position": "SF",
+      "height_cm": 203,
+      "country": "USA"
+    },
+    {
+      "id": "P004",
+      "name": "尼古拉·约基奇",
+      "english": "Nikola Jokic",
+      "position": "C",
+      "height_cm": 211,
+      "country": "Serbia"
+    },
+    {
+      "id": "P005",
+      "name": "扬尼斯·阿德托昆博",
+      "english": "Giannis Antetokounmpo",
+      "position": "PF",
+      "height_cm": 211,
+      "country": "Greece"
+    },
+    {
+      "id": "P006",
+      "name": "卢卡·东契奇",
+      "english": "Luka Doncic",
+      "position": "PG",
+      "height_cm": 201,
+      "country": "Slovenia"
+    },
+    {
+      "id": "P007",
+      "name": "凯文·杜兰特",
+      "english": "Kevin Durant",
+      "position": "PF",
+      "height_cm": 211,
+      "country": "USA"
+    },
+    {
+      "id": "P008",
+      "name": "乔尔·恩比德",
+      "english": "Joel Embiid",
+      "position": "C",
+      "height_cm": 213,
+      "country": "Cameroon"
+    },
+    {
+      "id": "P009",
+      "name": "安东尼·戴维斯",
+      "english": "Anthony Davis",
+      "position": "PF",
+      "height_cm": 208,
+      "country": "USA"
+    },
+    {
+      "id": "P010",
+      "name": "克莱·汤普森",
+      "english": "Klay Thompson",
+      "position": "SG",
+      "height_cm": 198,
+      "country": "USA"
+    },
+    {
+      "id": "P011",
+      "name": "杰伦·布朗",
+      "english": "Jaylen Brown",
+      "position": "SG",
+      "height_cm": 198,
+      "country": "USA"
+    },
+    {
+      "id": "P012",
+      "name": "贾马尔·穆雷",
+      "english": "Jamal Murray",
+      "position": "PG",
+      "height_cm": 193,
+      "country": "Canada"
+    },
+    {
+      "id": "P013",
+      "name": "达米安·利拉德",
+      "english": "Damian Lillard",
+      "position": "PG",
+      "height_cm": 188,
+      "country": "USA"
+    },
+    {
+      "id": "P014",
+      "name": "凯里·欧文",
+      "english": "Kyrie Irving",
+      "position": "PG",
+      "height_cm": 188,
+      "country": "USA"
+    },
+    {
+      "id": "P015",
+      "name": "德文·布克",
+      "english": "Devin Booker",
+      "position": "SG",
+      "height_cm": 198,
+      "country": "USA"
+    },
+    {
+      "id": "P016",
+      "name": "泰雷斯·马克西",
+      "english": "Tyrese Maxey",
+      "position": "PG",
+      "height_cm": 188,
+      "country": "USA"
+    },
+    {
+      "id": "P017",
+      "name": "迈克尔·乔丹",
+      "english": "Michael Jordan",
+      "position": "SG",
+      "height_cm": 198,
+      "country": "USA"
+    },
+    {
+      "id": "P018",
+      "name": "科比·布莱恩特",
+      "english": "Kobe Bryant",
+      "position": "SG",
+      "height_cm": 198,
+      "country": "USA"
+    },
+    {
+      "id": "P019",
+      "name": "沙奎尔·奥尼尔",
+      "english": "Shaquille O'Neal",
+      "position": "C",
+      "height_cm": 216,
+      "country": "USA"
+    },
+    {
+      "id": "P020",
+      "name": "蒂姆·邓肯",
+      "english": "Tim Duncan",
+      "position": "PF",
+      "height_cm": 211,
+      "country": "USA"
+    },
+    {
+      "id": "P021",
+      "name": "埃尔文·约翰逊",
+      "english": "Magic Johnson",
+      "position": "PG",
+      "height_cm": 206,
+      "country": "USA"
+    },
+    {
+      "id": "P022",
+      "name": "拉里·伯德",
+      "english": "Larry Bird",
+      "position": "SF",
+      "height_cm": 206,
+      "country": "USA"
+    },
+    {
+      "id": "P023",
+      "name": "哈基姆·奥拉朱旺",
+      "english": "Hakeem Olajuwon",
+      "position": "C",
+      "height_cm": 213,
+      "country": "Nigeria"
+    },
+    {
+      "id": "P024",
+      "name": "德维恩·韦德",
+      "english": "Dwyane Wade",
+      "position": "SG",
+      "height_cm": 193,
+      "country": "USA"
+    },
+    {
+      "id": "P025",
+      "name": "德克·诺维茨基",
+      "english": "Dirk Nowitzki",
+      "position": "PF",
+      "height_cm": 213,
+      "country": "Germany"
+    },
+    {
+      "id": "P026",
+      "name": "凯文·加内特",
+      "english": "Kevin Garnett",
+      "position": "PF",
+      "height_cm": 211,
+      "country": "USA"
+    },
+    {
+      "id": "P027",
+      "name": "阿伦·艾弗森",
+      "english": "Allen Iverson",
+      "position": "PG",
+      "height_cm": 183,
+      "country": "USA"
+    },
+    {
+      "id": "P028",
+      "name": "文斯·卡特",
+      "english": "Vince Carter",
+      "position": "SG",
+      "height_cm": 198,
+      "country": "USA"
+    },
+    {
+      "id": "P029",
+      "name": "史蒂夫·纳什",
+      "english": "Steve Nash",
+      "position": "PG",
+      "height_cm": 191,
+      "country": "Canada"
+    },
+    {
+      "id": "P030",
+      "name": "斯科蒂·皮蓬",
+      "english": "Scottie Pippen",
+      "position": "SF",
+      "height_cm": 203,
+      "country": "USA"
+    },
+    {
+      "id": "P031",
+      "name": "科怀·伦纳德",
+      "english": "Kawhi Leonard",
+      "position": "SF",
+      "height_cm": 201,
+      "country": "USA"
+    },
+    {
+      "id": "P032",
+      "name": "保罗·乔治",
+      "english": "Paul George",
+      "position": "SF",
+      "height_cm": 203,
+      "country": "USA"
+    },
+    {
+      "id": "P033",
+      "name": "吉米·巴特勒",
+      "english": "Jimmy Butler",
+      "position": "SF",
+      "height_cm": 201,
+      "country": "USA"
+    },
+    {
+      "id": "P034",
+      "name": "詹姆斯·哈登",
+      "english": "James Harden",
+      "position": "SG",
+      "height_cm": 196,
+      "country": "USA"
+    },
+    {
+      "id": "P035",
+      "name": "特雷西·麦克格雷迪",
+      "english": "Tracy McGrady",
+      "position": "SG",
+      "height_cm": 203,
+      "country": "USA"
+    },
+    {
+      "id": "P036",
+      "name": "拉塞尔·威斯布鲁克",
+      "english": "Russell Westbrook",
+      "position": "PG",
+      "height_cm": 191,
+      "country": "USA"
+    },
+    {
+      "id": "P037",
+      "name": "谢伊·吉尔杰斯-亚历山大",
+      "english": "Shai Gilgeous-Alexander",
+      "position": "PG",
+      "height_cm": 198,
+      "country": "Canada"
+    },
+    {
+      "id": "P038",
+      "name": "安东尼·爱德华兹",
+      "english": "Anthony Edwards",
+      "position": "SG",
+      "height_cm": 193,
+      "country": "USA"
+    },
+    {
+      "id": "P039",
+      "name": "维克托·文班亚马",
+      "english": "Victor Wembanyama",
+      "position": "C",
+      "height_cm": 224,
+      "country": "France"
+    },
+    {
+      "id": "P040",
+      "name": "多诺万·米切尔",
+      "english": "Donovan Mitchell",
+      "position": "SG",
+      "height_cm": 191,
+      "country": "USA"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "P001",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P002",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P003",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P004",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P005",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P006",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P007",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P008",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P009",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P010",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P011",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P012",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P013",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P014",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P015",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P016",
+      "birth_date": "1990-01-01",
+      "draft_year": 2010,
+      "bio": "教学档案：生日、选秀、赛季成绩、效力关系和荣誉为模拟值，可在数据管理中维护。"
+    },
+    {
+      "id": "P017",
+      "birth_date": "1997-01-01",
+      "draft_year": 2012,
+      "bio": "以得分、攻防转换和外线防守为资料主题。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P018",
+      "birth_date": "1998-01-01",
+      "draft_year": 2013,
+      "bio": "侧重中距离、脚步和外线进攻的球员档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P019",
+      "birth_date": "1999-01-01",
+      "draft_year": 2014,
+      "bio": "以内线终结、篮板和禁区影响力为资料主题。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P020",
+      "birth_date": "2000-01-01",
+      "draft_year": 2015,
+      "bio": "侧重内线基本功、防守与稳定性的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P021",
+      "birth_date": "2001-01-01",
+      "draft_year": 2016,
+      "bio": "以组织、转换推进和高大控卫为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P022",
+      "birth_date": "1980-01-01",
+      "draft_year": 2017,
+      "bio": "以投射、策应和锋线技术为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P023",
+      "birth_date": "1981-01-01",
+      "draft_year": 2018,
+      "bio": "侧重低位脚步、护框与中锋技术的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P024",
+      "birth_date": "1982-01-01",
+      "draft_year": 2019,
+      "bio": "以突破、终结和后卫防守为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P025",
+      "birth_date": "1983-01-01",
+      "draft_year": 2020,
+      "bio": "以空间型内线和中远距离投射为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P026",
+      "birth_date": "1984-01-01",
+      "draft_year": 2021,
+      "bio": "以防守覆盖、篮板和策应为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P027",
+      "birth_date": "1985-01-01",
+      "draft_year": 1995,
+      "bio": "以持球突破和后卫得分为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P028",
+      "birth_date": "1986-01-01",
+      "draft_year": 1996,
+      "bio": "以锋卫运动能力和外线进攻为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P029",
+      "birth_date": "1987-01-01",
+      "draft_year": 1997,
+      "bio": "侧重组织传球与后卫投射的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P030",
+      "birth_date": "1988-01-01",
+      "draft_year": 1998,
+      "bio": "以全能锋线、防守和转换进攻为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P031",
+      "birth_date": "1989-01-01",
+      "draft_year": 1999,
+      "bio": "侧重锋线防守与持球进攻的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P032",
+      "birth_date": "1990-01-01",
+      "draft_year": 2000,
+      "bio": "侧重外线投射和锋线攻防的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P033",
+      "birth_date": "1991-01-01",
+      "draft_year": 2001,
+      "bio": "以锋线持球、对抗与防守为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P034",
+      "birth_date": "1992-01-01",
+      "draft_year": 2002,
+      "bio": "以持球创造、组织与后卫得分为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P035",
+      "birth_date": "1993-01-01",
+      "draft_year": 2003,
+      "bio": "以锋卫持球进攻和得分技巧为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P036",
+      "birth_date": "1994-01-01",
+      "draft_year": 2004,
+      "bio": "以转换冲击、组织和后卫篮板为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P037",
+      "birth_date": "1995-01-01",
+      "draft_year": 2005,
+      "bio": "以节奏变化、突破和后卫得分为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P038",
+      "birth_date": "1996-01-01",
+      "draft_year": 2006,
+      "bio": "以外线冲击与运动能力为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P039",
+      "birth_date": "1997-01-01",
+      "draft_year": 2007,
+      "bio": "以高大内线的护框与空间能力为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    },
+    {
+      "id": "P040",
+      "birth_date": "1998-01-01",
+      "draft_year": 2008,
+      "bio": "以持球突破和后卫得分为主题的档案。 赛季归属、日期、荣誉和表现为编辑样本，可按需要修改。"
+    }
+  ],
+  "arenas": [
+    {
+      "id": "A01",
+      "name": "洛杉矶球馆",
+      "city": "Los Angeles",
+      "longitude": -118.267,
+      "latitude": 34.043,
+      "capacity": 19000
+    },
+    {
+      "id": "A02",
+      "name": "旧金山球馆",
+      "city": "San Francisco",
+      "longitude": -122.388,
+      "latitude": 37.768,
+      "capacity": 18000
+    },
+    {
+      "id": "A03",
+      "name": "波士顿球馆",
+      "city": "Boston",
+      "longitude": -71.062,
+      "latitude": 42.366,
+      "capacity": 19000
+    },
+    {
+      "id": "A04",
+      "name": "丹佛球馆",
+      "city": "Denver",
+      "longitude": -105.008,
+      "latitude": 39.749,
+      "capacity": 19000
+    },
+    {
+      "id": "A05",
+      "name": "密尔沃基球馆",
+      "city": "Milwaukee",
+      "longitude": -87.917,
+      "latitude": 43.045,
+      "capacity": 17000
+    },
+    {
+      "id": "A06",
+      "name": "达拉斯球馆",
+      "city": "Dallas",
+      "longitude": -96.81,
+      "latitude": 32.79,
+      "capacity": 19000
+    },
+    {
+      "id": "A07",
+      "name": "菲尼克斯球馆",
+      "city": "Phoenix",
+      "longitude": -112.071,
+      "latitude": 33.445,
+      "capacity": 18000
+    },
+    {
+      "id": "A08",
+      "name": "费城球馆",
+      "city": "Philadelphia",
+      "longitude": -75.172,
+      "latitude": 39.901,
+      "capacity": 20000
+    },
+    {
+      "id": "A09",
+      "name": "芝加哥球馆",
+      "city": "Chicago",
+      "longitude": -87.674,
+      "latitude": 41.881,
+      "capacity": 18733
+    },
+    {
+      "id": "A10",
+      "name": "圣安东尼奥球馆",
+      "city": "San Antonio",
+      "longitude": -98.437,
+      "latitude": 29.427,
+      "capacity": 18870
+    },
+    {
+      "id": "A11",
+      "name": "迈阿密球馆",
+      "city": "Miami",
+      "longitude": -80.188,
+      "latitude": 25.781,
+      "capacity": 19007
+    },
+    {
+      "id": "A12",
+      "name": "明尼阿波利斯球馆",
+      "city": "Minneapolis",
+      "longitude": -93.277,
+      "latitude": 44.979,
+      "capacity": 19144
+    },
+    {
+      "id": "A13",
+      "name": "俄克拉荷马城球馆",
+      "city": "Oklahoma City",
+      "longitude": -97.515,
+      "latitude": 35.463,
+      "capacity": 19281
+    },
+    {
+      "id": "A14",
+      "name": "纽约球馆",
+      "city": "New York",
+      "longitude": -73.994,
+      "latitude": 40.751,
+      "capacity": 19418
+    },
+    {
+      "id": "A15",
+      "name": "克利夫兰球馆",
+      "city": "Cleveland",
+      "longitude": -81.688,
+      "latitude": 41.496,
+      "capacity": 19555
+    },
+    {
+      "id": "A16",
+      "name": "奥兰多球馆",
+      "city": "Orlando",
+      "longitude": -81.384,
+      "latitude": 28.539,
+      "capacity": 19692
+    },
+    {
+      "id": "A17",
+      "name": "休斯敦球馆",
+      "city": "Houston",
+      "longitude": -95.362,
+      "latitude": 29.751,
+      "capacity": 19829
+    },
+    {
+      "id": "A18",
+      "name": "亚特兰大球馆",
+      "city": "Atlanta",
+      "longitude": -84.396,
+      "latitude": 33.757,
+      "capacity": 19966
+    },
+    {
+      "id": "A19",
+      "name": "多伦多球馆",
+      "city": "Toronto",
+      "longitude": -79.379,
+      "latitude": 43.643,
+      "capacity": 20103
+    },
+    {
+      "id": "A20",
+      "name": "底特律球馆",
+      "city": "Detroit",
+      "longitude": -83.055,
+      "latitude": 42.341,
+      "capacity": 20240
+    }
+  ],
+  "teams": [
+    {
+      "id": "T01",
+      "name": "洛杉矶湖人",
+      "abbr": "LAL",
+      "conference": "West",
+      "color": "#f7b84b",
+      "arena_id": "A01"
+    },
+    {
+      "id": "T02",
+      "name": "金州勇士",
+      "abbr": "GSW",
+      "conference": "West",
+      "color": "#73a8ff",
+      "arena_id": "A02"
+    },
+    {
+      "id": "T03",
+      "name": "波士顿凯尔特人",
+      "abbr": "BOS",
+      "conference": "East",
+      "color": "#74d8a1",
+      "arena_id": "A03"
+    },
+    {
+      "id": "T04",
+      "name": "丹佛掘金",
+      "abbr": "DEN",
+      "conference": "West",
+      "color": "#80b7d6",
+      "arena_id": "A04"
+    },
+    {
+      "id": "T05",
+      "name": "密尔沃基雄鹿",
+      "abbr": "MIL",
+      "conference": "East",
+      "color": "#77bca9",
+      "arena_id": "A05"
+    },
+    {
+      "id": "T06",
+      "name": "达拉斯独行侠",
+      "abbr": "DAL",
+      "conference": "West",
+      "color": "#76baf3",
+      "arena_id": "A06"
+    },
+    {
+      "id": "T07",
+      "name": "菲尼克斯太阳",
+      "abbr": "PHX",
+      "conference": "West",
+      "color": "#b597ed",
+      "arena_id": "A07"
+    },
+    {
+      "id": "T08",
+      "name": "费城76人",
+      "abbr": "PHI",
+      "conference": "East",
+      "color": "#ef878d",
+      "arena_id": "A08"
+    },
+    {
+      "id": "T09",
+      "name": "芝加哥公牛",
+      "abbr": "CHI",
+      "conference": "East",
+      "color": "#c98279",
+      "arena_id": "A09"
+    },
+    {
+      "id": "T10",
+      "name": "圣安东尼奥马刺",
+      "abbr": "SAS",
+      "conference": "West",
+      "color": "#a1aaa9",
+      "arena_id": "A10"
+    },
+    {
+      "id": "T11",
+      "name": "迈阿密热火",
+      "abbr": "MIA",
+      "conference": "East",
+      "color": "#c48277",
+      "arena_id": "A11"
+    },
+    {
+      "id": "T12",
+      "name": "明尼苏达森林狼",
+      "abbr": "MIN",
+      "conference": "West",
+      "color": "#8cae9e",
+      "arena_id": "A12"
+    },
+    {
+      "id": "T13",
+      "name": "俄克拉荷马城雷霆",
+      "abbr": "OKC",
+      "conference": "West",
+      "color": "#81a5bd",
+      "arena_id": "A13"
+    },
+    {
+      "id": "T14",
+      "name": "纽约尼克斯",
+      "abbr": "NYK",
+      "conference": "East",
+      "color": "#c89b70",
+      "arena_id": "A14"
+    },
+    {
+      "id": "T15",
+      "name": "克利夫兰骑士",
+      "abbr": "CLE",
+      "conference": "East",
+      "color": "#ae8e79",
+      "arena_id": "A15"
+    },
+    {
+      "id": "T16",
+      "name": "奥兰多魔术",
+      "abbr": "ORL",
+      "conference": "East",
+      "color": "#7ca6be",
+      "arena_id": "A16"
+    },
+    {
+      "id": "T17",
+      "name": "休斯敦火箭",
+      "abbr": "HOU",
+      "conference": "West",
+      "color": "#c78378",
+      "arena_id": "A17"
+    },
+    {
+      "id": "T18",
+      "name": "亚特兰大老鹰",
+      "abbr": "ATL",
+      "conference": "East",
+      "color": "#b89172",
+      "arena_id": "A18"
+    },
+    {
+      "id": "T19",
+      "name": "多伦多猛龙",
+      "abbr": "TOR",
+      "conference": "East",
+      "color": "#bd8a83",
+      "arena_id": "A19"
+    },
+    {
+      "id": "T20",
+      "name": "底特律活塞",
+      "abbr": "DET",
+      "conference": "East",
+      "color": "#8d9dba",
+      "arena_id": "A20"
+    }
+  ],
+  "seasons": [
+    {
+      "id": "S2020",
+      "name": "2020–2021 赛季",
+      "start_year": 2020
+    },
+    {
+      "id": "S2021",
+      "name": "2021–2022 赛季",
+      "start_year": 2021
+    },
+    {
+      "id": "S2022",
+      "name": "2022–2023 教学赛季",
+      "start_year": 2022
+    },
+    {
+      "id": "S2023",
+      "name": "2023–2024 教学赛季",
+      "start_year": 2023
+    },
+    {
+      "id": "S2024",
+      "name": "2024–2025 教学赛季",
+      "start_year": 2024
+    }
+  ],
+  "stints": [
+    {
+      "id": "ST2020001",
+      "player_id": "P001",
+      "team_id": "T01",
+      "season_id": "S2020",
+      "jersey": 3
+    },
+    {
+      "id": "ST2020002",
+      "player_id": "P002",
+      "team_id": "T02",
+      "season_id": "S2020",
+      "jersey": 6
+    },
+    {
+      "id": "ST2020003",
+      "player_id": "P003",
+      "team_id": "T03",
+      "season_id": "S2020",
+      "jersey": 9
+    },
+    {
+      "id": "ST2020004",
+      "player_id": "P004",
+      "team_id": "T04",
+      "season_id": "S2020",
+      "jersey": 12
+    },
+    {
+      "id": "ST2020005",
+      "player_id": "P005",
+      "team_id": "T05",
+      "season_id": "S2020",
+      "jersey": 15
+    },
+    {
+      "id": "ST2020006",
+      "player_id": "P006",
+      "team_id": "T06",
+      "season_id": "S2020",
+      "jersey": 18
+    },
+    {
+      "id": "ST2020007",
+      "player_id": "P007",
+      "team_id": "T07",
+      "season_id": "S2020",
+      "jersey": 21
+    },
+    {
+      "id": "ST2020008",
+      "player_id": "P008",
+      "team_id": "T08",
+      "season_id": "S2020",
+      "jersey": 24
+    },
+    {
+      "id": "ST2020009",
+      "player_id": "P009",
+      "team_id": "T01",
+      "season_id": "S2020",
+      "jersey": 27
+    },
+    {
+      "id": "ST2020010",
+      "player_id": "P010",
+      "team_id": "T02",
+      "season_id": "S2020",
+      "jersey": 30
+    },
+    {
+      "id": "ST2020011",
+      "player_id": "P011",
+      "team_id": "T03",
+      "season_id": "S2020",
+      "jersey": 33
+    },
+    {
+      "id": "ST2020012",
+      "player_id": "P012",
+      "team_id": "T04",
+      "season_id": "S2020",
+      "jersey": 36
+    },
+    {
+      "id": "ST2020013",
+      "player_id": "P013",
+      "team_id": "T05",
+      "season_id": "S2020",
+      "jersey": 39
+    },
+    {
+      "id": "ST2020014",
+      "player_id": "P014",
+      "team_id": "T06",
+      "season_id": "S2020",
+      "jersey": 42
+    },
+    {
+      "id": "ST2020015",
+      "player_id": "P015",
+      "team_id": "T07",
+      "season_id": "S2020",
+      "jersey": 45
+    },
+    {
+      "id": "ST2020016",
+      "player_id": "P016",
+      "team_id": "T08",
+      "season_id": "S2020",
+      "jersey": 48
+    },
+    {
+      "id": "ST2020017",
+      "player_id": "P017",
+      "team_id": "T09",
+      "season_id": "S2020",
+      "jersey": 51
+    },
+    {
+      "id": "ST2020018",
+      "player_id": "P018",
+      "team_id": "T01",
+      "season_id": "S2020",
+      "jersey": 54
+    },
+    {
+      "id": "ST2020019",
+      "player_id": "P019",
+      "team_id": "T01",
+      "season_id": "S2020",
+      "jersey": 57
+    },
+    {
+      "id": "ST2020020",
+      "player_id": "P020",
+      "team_id": "T10",
+      "season_id": "S2020",
+      "jersey": 60
+    },
+    {
+      "id": "ST2020021",
+      "player_id": "P021",
+      "team_id": "T01",
+      "season_id": "S2020",
+      "jersey": 63
+    },
+    {
+      "id": "ST2020022",
+      "player_id": "P022",
+      "team_id": "T03",
+      "season_id": "S2020",
+      "jersey": 66
+    },
+    {
+      "id": "ST2020023",
+      "player_id": "P023",
+      "team_id": "T17",
+      "season_id": "S2020",
+      "jersey": 69
+    },
+    {
+      "id": "ST2020024",
+      "player_id": "P024",
+      "team_id": "T11",
+      "season_id": "S2020",
+      "jersey": 72
+    },
+    {
+      "id": "ST2020025",
+      "player_id": "P025",
+      "team_id": "T06",
+      "season_id": "S2020",
+      "jersey": 75
+    },
+    {
+      "id": "ST2020026",
+      "player_id": "P026",
+      "team_id": "T12",
+      "season_id": "S2020",
+      "jersey": 78
+    },
+    {
+      "id": "ST2020027",
+      "player_id": "P027",
+      "team_id": "T08",
+      "season_id": "S2020",
+      "jersey": 81
+    },
+    {
+      "id": "ST2020028",
+      "player_id": "P028",
+      "team_id": "T19",
+      "season_id": "S2020",
+      "jersey": 84
+    },
+    {
+      "id": "ST2020029",
+      "player_id": "P029",
+      "team_id": "T07",
+      "season_id": "S2020",
+      "jersey": 87
+    },
+    {
+      "id": "ST2020030",
+      "player_id": "P030",
+      "team_id": "T09",
+      "season_id": "S2020",
+      "jersey": 90
+    },
+    {
+      "id": "ST2020031",
+      "player_id": "P031",
+      "team_id": "T10",
+      "season_id": "S2020",
+      "jersey": 93
+    },
+    {
+      "id": "ST2020032",
+      "player_id": "P032",
+      "team_id": "T14",
+      "season_id": "S2020",
+      "jersey": 96
+    },
+    {
+      "id": "ST2020033",
+      "player_id": "P033",
+      "team_id": "T11",
+      "season_id": "S2020",
+      "jersey": 0
+    },
+    {
+      "id": "ST2020034",
+      "player_id": "P034",
+      "team_id": "T17",
+      "season_id": "S2020",
+      "jersey": 3
+    },
+    {
+      "id": "ST2020035",
+      "player_id": "P035",
+      "team_id": "T16",
+      "season_id": "S2020",
+      "jersey": 6
+    },
+    {
+      "id": "ST2020036",
+      "player_id": "P036",
+      "team_id": "T13",
+      "season_id": "S2020",
+      "jersey": 9
+    },
+    {
+      "id": "ST2020037",
+      "player_id": "P037",
+      "team_id": "T13",
+      "season_id": "S2020",
+      "jersey": 12
+    },
+    {
+      "id": "ST2020038",
+      "player_id": "P038",
+      "team_id": "T12",
+      "season_id": "S2020",
+      "jersey": 15
+    },
+    {
+      "id": "ST2020039",
+      "player_id": "P039",
+      "team_id": "T10",
+      "season_id": "S2020",
+      "jersey": 18
+    },
+    {
+      "id": "ST2020040",
+      "player_id": "P040",
+      "team_id": "T15",
+      "season_id": "S2020",
+      "jersey": 21
+    },
+    {
+      "id": "ST2021001",
+      "player_id": "P001",
+      "team_id": "T01",
+      "season_id": "S2021",
+      "jersey": 3
+    },
+    {
+      "id": "ST2021002",
+      "player_id": "P002",
+      "team_id": "T02",
+      "season_id": "S2021",
+      "jersey": 6
+    },
+    {
+      "id": "ST2021003",
+      "player_id": "P003",
+      "team_id": "T03",
+      "season_id": "S2021",
+      "jersey": 9
+    },
+    {
+      "id": "ST2021004",
+      "player_id": "P004",
+      "team_id": "T04",
+      "season_id": "S2021",
+      "jersey": 12
+    },
+    {
+      "id": "ST2021005",
+      "player_id": "P005",
+      "team_id": "T05",
+      "season_id": "S2021",
+      "jersey": 15
+    },
+    {
+      "id": "ST2021006",
+      "player_id": "P006",
+      "team_id": "T06",
+      "season_id": "S2021",
+      "jersey": 18
+    },
+    {
+      "id": "ST2021007",
+      "player_id": "P007",
+      "team_id": "T07",
+      "season_id": "S2021",
+      "jersey": 21
+    },
+    {
+      "id": "ST2021008",
+      "player_id": "P008",
+      "team_id": "T08",
+      "season_id": "S2021",
+      "jersey": 24
+    },
+    {
+      "id": "ST2021009",
+      "player_id": "P009",
+      "team_id": "T01",
+      "season_id": "S2021",
+      "jersey": 27
+    },
+    {
+      "id": "ST2021010",
+      "player_id": "P010",
+      "team_id": "T02",
+      "season_id": "S2021",
+      "jersey": 30
+    },
+    {
+      "id": "ST2021011",
+      "player_id": "P011",
+      "team_id": "T03",
+      "season_id": "S2021",
+      "jersey": 33
+    },
+    {
+      "id": "ST2021012",
+      "player_id": "P012",
+      "team_id": "T04",
+      "season_id": "S2021",
+      "jersey": 36
+    },
+    {
+      "id": "ST2021013",
+      "player_id": "P013",
+      "team_id": "T05",
+      "season_id": "S2021",
+      "jersey": 39
+    },
+    {
+      "id": "ST2021014",
+      "player_id": "P014",
+      "team_id": "T06",
+      "season_id": "S2021",
+      "jersey": 42
+    },
+    {
+      "id": "ST2021015",
+      "player_id": "P015",
+      "team_id": "T07",
+      "season_id": "S2021",
+      "jersey": 45
+    },
+    {
+      "id": "ST2021016",
+      "player_id": "P016",
+      "team_id": "T08",
+      "season_id": "S2021",
+      "jersey": 48
+    },
+    {
+      "id": "ST2021017",
+      "player_id": "P017",
+      "team_id": "T09",
+      "season_id": "S2021",
+      "jersey": 51
+    },
+    {
+      "id": "ST2021018",
+      "player_id": "P018",
+      "team_id": "T01",
+      "season_id": "S2021",
+      "jersey": 54
+    },
+    {
+      "id": "ST2021019",
+      "player_id": "P019",
+      "team_id": "T01",
+      "season_id": "S2021",
+      "jersey": 57
+    },
+    {
+      "id": "ST2021020",
+      "player_id": "P020",
+      "team_id": "T10",
+      "season_id": "S2021",
+      "jersey": 60
+    },
+    {
+      "id": "ST2021021",
+      "player_id": "P021",
+      "team_id": "T01",
+      "season_id": "S2021",
+      "jersey": 63
+    },
+    {
+      "id": "ST2021022",
+      "player_id": "P022",
+      "team_id": "T03",
+      "season_id": "S2021",
+      "jersey": 66
+    },
+    {
+      "id": "ST2021023",
+      "player_id": "P023",
+      "team_id": "T17",
+      "season_id": "S2021",
+      "jersey": 69
+    },
+    {
+      "id": "ST2021024",
+      "player_id": "P024",
+      "team_id": "T11",
+      "season_id": "S2021",
+      "jersey": 72
+    },
+    {
+      "id": "ST2021025",
+      "player_id": "P025",
+      "team_id": "T06",
+      "season_id": "S2021",
+      "jersey": 75
+    },
+    {
+      "id": "ST2021026",
+      "player_id": "P026",
+      "team_id": "T12",
+      "season_id": "S2021",
+      "jersey": 78
+    },
+    {
+      "id": "ST2021027",
+      "player_id": "P027",
+      "team_id": "T08",
+      "season_id": "S2021",
+      "jersey": 81
+    },
+    {
+      "id": "ST2021028",
+      "player_id": "P028",
+      "team_id": "T19",
+      "season_id": "S2021",
+      "jersey": 84
+    },
+    {
+      "id": "ST2021029",
+      "player_id": "P029",
+      "team_id": "T07",
+      "season_id": "S2021",
+      "jersey": 87
+    },
+    {
+      "id": "ST2021030",
+      "player_id": "P030",
+      "team_id": "T09",
+      "season_id": "S2021",
+      "jersey": 90
+    },
+    {
+      "id": "ST2021031",
+      "player_id": "P031",
+      "team_id": "T10",
+      "season_id": "S2021",
+      "jersey": 93
+    },
+    {
+      "id": "ST2021032",
+      "player_id": "P032",
+      "team_id": "T14",
+      "season_id": "S2021",
+      "jersey": 96
+    },
+    {
+      "id": "ST2021033",
+      "player_id": "P033",
+      "team_id": "T11",
+      "season_id": "S2021",
+      "jersey": 0
+    },
+    {
+      "id": "ST2021034",
+      "player_id": "P034",
+      "team_id": "T17",
+      "season_id": "S2021",
+      "jersey": 3
+    },
+    {
+      "id": "ST2021035",
+      "player_id": "P035",
+      "team_id": "T16",
+      "season_id": "S2021",
+      "jersey": 6
+    },
+    {
+      "id": "ST2021036",
+      "player_id": "P036",
+      "team_id": "T13",
+      "season_id": "S2021",
+      "jersey": 9
+    },
+    {
+      "id": "ST2021037",
+      "player_id": "P037",
+      "team_id": "T13",
+      "season_id": "S2021",
+      "jersey": 12
+    },
+    {
+      "id": "ST2021038",
+      "player_id": "P038",
+      "team_id": "T12",
+      "season_id": "S2021",
+      "jersey": 15
+    },
+    {
+      "id": "ST2021039",
+      "player_id": "P039",
+      "team_id": "T10",
+      "season_id": "S2021",
+      "jersey": 18
+    },
+    {
+      "id": "ST2021040",
+      "player_id": "P040",
+      "team_id": "T15",
+      "season_id": "S2021",
+      "jersey": 21
+    },
+    {
+      "id": "ST2022001",
+      "player_id": "P001",
+      "team_id": "T01",
+      "season_id": "S2022",
+      "jersey": 3
+    },
+    {
+      "id": "ST2022002",
+      "player_id": "P002",
+      "team_id": "T02",
+      "season_id": "S2022",
+      "jersey": 6
+    },
+    {
+      "id": "ST2022003",
+      "player_id": "P003",
+      "team_id": "T03",
+      "season_id": "S2022",
+      "jersey": 9
+    },
+    {
+      "id": "ST2022004",
+      "player_id": "P004",
+      "team_id": "T04",
+      "season_id": "S2022",
+      "jersey": 12
+    },
+    {
+      "id": "ST2022005",
+      "player_id": "P005",
+      "team_id": "T05",
+      "season_id": "S2022",
+      "jersey": 15
+    },
+    {
+      "id": "ST2022006",
+      "player_id": "P006",
+      "team_id": "T06",
+      "season_id": "S2022",
+      "jersey": 18
+    },
+    {
+      "id": "ST2022007",
+      "player_id": "P007",
+      "team_id": "T07",
+      "season_id": "S2022",
+      "jersey": 21
+    },
+    {
+      "id": "ST2022008",
+      "player_id": "P008",
+      "team_id": "T08",
+      "season_id": "S2022",
+      "jersey": 24
+    },
+    {
+      "id": "ST2022009",
+      "player_id": "P009",
+      "team_id": "T01",
+      "season_id": "S2022",
+      "jersey": 27
+    },
+    {
+      "id": "ST2022010",
+      "player_id": "P010",
+      "team_id": "T02",
+      "season_id": "S2022",
+      "jersey": 30
+    },
+    {
+      "id": "ST2022011",
+      "player_id": "P011",
+      "team_id": "T03",
+      "season_id": "S2022",
+      "jersey": 33
+    },
+    {
+      "id": "ST2022012",
+      "player_id": "P012",
+      "team_id": "T04",
+      "season_id": "S2022",
+      "jersey": 36
+    },
+    {
+      "id": "ST2022013",
+      "player_id": "P013",
+      "team_id": "T05",
+      "season_id": "S2022",
+      "jersey": 39
+    },
+    {
+      "id": "ST2022014",
+      "player_id": "P014",
+      "team_id": "T06",
+      "season_id": "S2022",
+      "jersey": 42
+    },
+    {
+      "id": "ST2022015",
+      "player_id": "P015",
+      "team_id": "T07",
+      "season_id": "S2022",
+      "jersey": 45
+    },
+    {
+      "id": "ST2022016",
+      "player_id": "P016",
+      "team_id": "T08",
+      "season_id": "S2022",
+      "jersey": 48
+    },
+    {
+      "id": "ST2022017",
+      "player_id": "P017",
+      "team_id": "T09",
+      "season_id": "S2022",
+      "jersey": 51
+    },
+    {
+      "id": "ST2022018",
+      "player_id": "P018",
+      "team_id": "T01",
+      "season_id": "S2022",
+      "jersey": 54
+    },
+    {
+      "id": "ST2022019",
+      "player_id": "P019",
+      "team_id": "T01",
+      "season_id": "S2022",
+      "jersey": 57
+    },
+    {
+      "id": "ST2022020",
+      "player_id": "P020",
+      "team_id": "T10",
+      "season_id": "S2022",
+      "jersey": 60
+    },
+    {
+      "id": "ST2022021",
+      "player_id": "P021",
+      "team_id": "T01",
+      "season_id": "S2022",
+      "jersey": 63
+    },
+    {
+      "id": "ST2022022",
+      "player_id": "P022",
+      "team_id": "T03",
+      "season_id": "S2022",
+      "jersey": 66
+    },
+    {
+      "id": "ST2022023",
+      "player_id": "P023",
+      "team_id": "T17",
+      "season_id": "S2022",
+      "jersey": 69
+    },
+    {
+      "id": "ST2022024",
+      "player_id": "P024",
+      "team_id": "T11",
+      "season_id": "S2022",
+      "jersey": 72
+    },
+    {
+      "id": "ST2022025",
+      "player_id": "P025",
+      "team_id": "T06",
+      "season_id": "S2022",
+      "jersey": 75
+    },
+    {
+      "id": "ST2022026",
+      "player_id": "P026",
+      "team_id": "T12",
+      "season_id": "S2022",
+      "jersey": 78
+    },
+    {
+      "id": "ST2022027",
+      "player_id": "P027",
+      "team_id": "T08",
+      "season_id": "S2022",
+      "jersey": 81
+    },
+    {
+      "id": "ST2022028",
+      "player_id": "P028",
+      "team_id": "T19",
+      "season_id": "S2022",
+      "jersey": 84
+    },
+    {
+      "id": "ST2022029",
+      "player_id": "P029",
+      "team_id": "T07",
+      "season_id": "S2022",
+      "jersey": 87
+    },
+    {
+      "id": "ST2022030",
+      "player_id": "P030",
+      "team_id": "T09",
+      "season_id": "S2022",
+      "jersey": 90
+    },
+    {
+      "id": "ST2022031",
+      "player_id": "P031",
+      "team_id": "T10",
+      "season_id": "S2022",
+      "jersey": 93
+    },
+    {
+      "id": "ST2022032",
+      "player_id": "P032",
+      "team_id": "T14",
+      "season_id": "S2022",
+      "jersey": 96
+    },
+    {
+      "id": "ST2022033",
+      "player_id": "P033",
+      "team_id": "T11",
+      "season_id": "S2022",
+      "jersey": 0
+    },
+    {
+      "id": "ST2022034",
+      "player_id": "P034",
+      "team_id": "T17",
+      "season_id": "S2022",
+      "jersey": 3
+    },
+    {
+      "id": "ST2022035",
+      "player_id": "P035",
+      "team_id": "T16",
+      "season_id": "S2022",
+      "jersey": 6
+    },
+    {
+      "id": "ST2022036",
+      "player_id": "P036",
+      "team_id": "T13",
+      "season_id": "S2022",
+      "jersey": 9
+    },
+    {
+      "id": "ST2022037",
+      "player_id": "P037",
+      "team_id": "T13",
+      "season_id": "S2022",
+      "jersey": 12
+    },
+    {
+      "id": "ST2022038",
+      "player_id": "P038",
+      "team_id": "T12",
+      "season_id": "S2022",
+      "jersey": 15
+    },
+    {
+      "id": "ST2022039",
+      "player_id": "P039",
+      "team_id": "T10",
+      "season_id": "S2022",
+      "jersey": 18
+    },
+    {
+      "id": "ST2022040",
+      "player_id": "P040",
+      "team_id": "T15",
+      "season_id": "S2022",
+      "jersey": 21
+    },
+    {
+      "id": "ST2023001",
+      "player_id": "P001",
+      "team_id": "T01",
+      "season_id": "S2023",
+      "jersey": 3
+    },
+    {
+      "id": "ST2023002",
+      "player_id": "P002",
+      "team_id": "T02",
+      "season_id": "S2023",
+      "jersey": 6
+    },
+    {
+      "id": "ST2023003",
+      "player_id": "P003",
+      "team_id": "T03",
+      "season_id": "S2023",
+      "jersey": 9
+    },
+    {
+      "id": "ST2023004",
+      "player_id": "P004",
+      "team_id": "T04",
+      "season_id": "S2023",
+      "jersey": 12
+    },
+    {
+      "id": "ST2023005",
+      "player_id": "P005",
+      "team_id": "T05",
+      "season_id": "S2023",
+      "jersey": 15
+    },
+    {
+      "id": "ST2023006",
+      "player_id": "P006",
+      "team_id": "T06",
+      "season_id": "S2023",
+      "jersey": 18
+    },
+    {
+      "id": "ST2023007",
+      "player_id": "P007",
+      "team_id": "T07",
+      "season_id": "S2023",
+      "jersey": 21
+    },
+    {
+      "id": "ST2023008",
+      "player_id": "P008",
+      "team_id": "T08",
+      "season_id": "S2023",
+      "jersey": 24
+    },
+    {
+      "id": "ST2023009",
+      "player_id": "P009",
+      "team_id": "T01",
+      "season_id": "S2023",
+      "jersey": 27
+    },
+    {
+      "id": "ST2023010",
+      "player_id": "P010",
+      "team_id": "T02",
+      "season_id": "S2023",
+      "jersey": 30
+    },
+    {
+      "id": "ST2023011",
+      "player_id": "P011",
+      "team_id": "T03",
+      "season_id": "S2023",
+      "jersey": 33
+    },
+    {
+      "id": "ST2023012",
+      "player_id": "P012",
+      "team_id": "T04",
+      "season_id": "S2023",
+      "jersey": 36
+    },
+    {
+      "id": "ST2023013",
+      "player_id": "P013",
+      "team_id": "T05",
+      "season_id": "S2023",
+      "jersey": 39
+    },
+    {
+      "id": "ST2023014",
+      "player_id": "P014",
+      "team_id": "T06",
+      "season_id": "S2023",
+      "jersey": 42
+    },
+    {
+      "id": "ST2023015",
+      "player_id": "P015",
+      "team_id": "T07",
+      "season_id": "S2023",
+      "jersey": 45
+    },
+    {
+      "id": "ST2023016",
+      "player_id": "P016",
+      "team_id": "T08",
+      "season_id": "S2023",
+      "jersey": 48
+    },
+    {
+      "id": "ST2023017",
+      "player_id": "P017",
+      "team_id": "T09",
+      "season_id": "S2023",
+      "jersey": 51
+    },
+    {
+      "id": "ST2023018",
+      "player_id": "P018",
+      "team_id": "T01",
+      "season_id": "S2023",
+      "jersey": 54
+    },
+    {
+      "id": "ST2023019",
+      "player_id": "P019",
+      "team_id": "T01",
+      "season_id": "S2023",
+      "jersey": 57
+    },
+    {
+      "id": "ST2023020",
+      "player_id": "P020",
+      "team_id": "T10",
+      "season_id": "S2023",
+      "jersey": 60
+    },
+    {
+      "id": "ST2023021",
+      "player_id": "P021",
+      "team_id": "T01",
+      "season_id": "S2023",
+      "jersey": 63
+    },
+    {
+      "id": "ST2023022",
+      "player_id": "P022",
+      "team_id": "T03",
+      "season_id": "S2023",
+      "jersey": 66
+    },
+    {
+      "id": "ST2023023",
+      "player_id": "P023",
+      "team_id": "T17",
+      "season_id": "S2023",
+      "jersey": 69
+    },
+    {
+      "id": "ST2023024",
+      "player_id": "P024",
+      "team_id": "T11",
+      "season_id": "S2023",
+      "jersey": 72
+    },
+    {
+      "id": "ST2023025",
+      "player_id": "P025",
+      "team_id": "T06",
+      "season_id": "S2023",
+      "jersey": 75
+    },
+    {
+      "id": "ST2023026",
+      "player_id": "P026",
+      "team_id": "T12",
+      "season_id": "S2023",
+      "jersey": 78
+    },
+    {
+      "id": "ST2023027",
+      "player_id": "P027",
+      "team_id": "T08",
+      "season_id": "S2023",
+      "jersey": 81
+    },
+    {
+      "id": "ST2023028",
+      "player_id": "P028",
+      "team_id": "T19",
+      "season_id": "S2023",
+      "jersey": 84
+    },
+    {
+      "id": "ST2023029",
+      "player_id": "P029",
+      "team_id": "T07",
+      "season_id": "S2023",
+      "jersey": 87
+    },
+    {
+      "id": "ST2023030",
+      "player_id": "P030",
+      "team_id": "T09",
+      "season_id": "S2023",
+      "jersey": 90
+    },
+    {
+      "id": "ST2023031",
+      "player_id": "P031",
+      "team_id": "T10",
+      "season_id": "S2023",
+      "jersey": 93
+    },
+    {
+      "id": "ST2023032",
+      "player_id": "P032",
+      "team_id": "T14",
+      "season_id": "S2023",
+      "jersey": 96
+    },
+    {
+      "id": "ST2023033",
+      "player_id": "P033",
+      "team_id": "T11",
+      "season_id": "S2023",
+      "jersey": 0
+    },
+    {
+      "id": "ST2023034",
+      "player_id": "P034",
+      "team_id": "T17",
+      "season_id": "S2023",
+      "jersey": 3
+    },
+    {
+      "id": "ST2023035",
+      "player_id": "P035",
+      "team_id": "T16",
+      "season_id": "S2023",
+      "jersey": 6
+    },
+    {
+      "id": "ST2023036",
+      "player_id": "P036",
+      "team_id": "T13",
+      "season_id": "S2023",
+      "jersey": 9
+    },
+    {
+      "id": "ST2023037",
+      "player_id": "P037",
+      "team_id": "T13",
+      "season_id": "S2023",
+      "jersey": 12
+    },
+    {
+      "id": "ST2023038",
+      "player_id": "P038",
+      "team_id": "T12",
+      "season_id": "S2023",
+      "jersey": 15
+    },
+    {
+      "id": "ST2023039",
+      "player_id": "P039",
+      "team_id": "T10",
+      "season_id": "S2023",
+      "jersey": 18
+    },
+    {
+      "id": "ST2023040",
+      "player_id": "P040",
+      "team_id": "T15",
+      "season_id": "S2023",
+      "jersey": 21
+    },
+    {
+      "id": "ST2024001",
+      "player_id": "P001",
+      "team_id": "T01",
+      "season_id": "S2024",
+      "jersey": 3
+    },
+    {
+      "id": "ST2024002",
+      "player_id": "P002",
+      "team_id": "T02",
+      "season_id": "S2024",
+      "jersey": 6
+    },
+    {
+      "id": "ST2024003",
+      "player_id": "P003",
+      "team_id": "T03",
+      "season_id": "S2024",
+      "jersey": 9
+    },
+    {
+      "id": "ST2024004",
+      "player_id": "P004",
+      "team_id": "T04",
+      "season_id": "S2024",
+      "jersey": 12
+    },
+    {
+      "id": "ST2024005",
+      "player_id": "P005",
+      "team_id": "T05",
+      "season_id": "S2024",
+      "jersey": 15
+    },
+    {
+      "id": "ST2024006",
+      "player_id": "P006",
+      "team_id": "T06",
+      "season_id": "S2024",
+      "jersey": 18
+    },
+    {
+      "id": "ST2024007",
+      "player_id": "P007",
+      "team_id": "T07",
+      "season_id": "S2024",
+      "jersey": 21
+    },
+    {
+      "id": "ST2024008",
+      "player_id": "P008",
+      "team_id": "T08",
+      "season_id": "S2024",
+      "jersey": 24
+    },
+    {
+      "id": "ST2024009",
+      "player_id": "P009",
+      "team_id": "T01",
+      "season_id": "S2024",
+      "jersey": 27
+    },
+    {
+      "id": "ST2024010",
+      "player_id": "P010",
+      "team_id": "T02",
+      "season_id": "S2024",
+      "jersey": 30
+    },
+    {
+      "id": "ST2024011",
+      "player_id": "P011",
+      "team_id": "T03",
+      "season_id": "S2024",
+      "jersey": 33
+    },
+    {
+      "id": "ST2024012",
+      "player_id": "P012",
+      "team_id": "T04",
+      "season_id": "S2024",
+      "jersey": 36
+    },
+    {
+      "id": "ST2024013",
+      "player_id": "P013",
+      "team_id": "T05",
+      "season_id": "S2024",
+      "jersey": 39
+    },
+    {
+      "id": "ST2024014",
+      "player_id": "P014",
+      "team_id": "T06",
+      "season_id": "S2024",
+      "jersey": 42
+    },
+    {
+      "id": "ST2024015",
+      "player_id": "P015",
+      "team_id": "T07",
+      "season_id": "S2024",
+      "jersey": 45
+    },
+    {
+      "id": "ST2024016",
+      "player_id": "P016",
+      "team_id": "T08",
+      "season_id": "S2024",
+      "jersey": 48
+    },
+    {
+      "id": "ST2024017",
+      "player_id": "P017",
+      "team_id": "T09",
+      "season_id": "S2024",
+      "jersey": 51
+    },
+    {
+      "id": "ST2024018",
+      "player_id": "P018",
+      "team_id": "T01",
+      "season_id": "S2024",
+      "jersey": 54
+    },
+    {
+      "id": "ST2024019",
+      "player_id": "P019",
+      "team_id": "T01",
+      "season_id": "S2024",
+      "jersey": 57
+    },
+    {
+      "id": "ST2024020",
+      "player_id": "P020",
+      "team_id": "T10",
+      "season_id": "S2024",
+      "jersey": 60
+    },
+    {
+      "id": "ST2024021",
+      "player_id": "P021",
+      "team_id": "T01",
+      "season_id": "S2024",
+      "jersey": 63
+    },
+    {
+      "id": "ST2024022",
+      "player_id": "P022",
+      "team_id": "T03",
+      "season_id": "S2024",
+      "jersey": 66
+    },
+    {
+      "id": "ST2024023",
+      "player_id": "P023",
+      "team_id": "T17",
+      "season_id": "S2024",
+      "jersey": 69
+    },
+    {
+      "id": "ST2024024",
+      "player_id": "P024",
+      "team_id": "T11",
+      "season_id": "S2024",
+      "jersey": 72
+    },
+    {
+      "id": "ST2024025",
+      "player_id": "P025",
+      "team_id": "T06",
+      "season_id": "S2024",
+      "jersey": 75
+    },
+    {
+      "id": "ST2024026",
+      "player_id": "P026",
+      "team_id": "T12",
+      "season_id": "S2024",
+      "jersey": 78
+    },
+    {
+      "id": "ST2024027",
+      "player_id": "P027",
+      "team_id": "T08",
+      "season_id": "S2024",
+      "jersey": 81
+    },
+    {
+      "id": "ST2024028",
+      "player_id": "P028",
+      "team_id": "T19",
+      "season_id": "S2024",
+      "jersey": 84
+    },
+    {
+      "id": "ST2024029",
+      "player_id": "P029",
+      "team_id": "T07",
+      "season_id": "S2024",
+      "jersey": 87
+    },
+    {
+      "id": "ST2024030",
+      "player_id": "P030",
+      "team_id": "T09",
+      "season_id": "S2024",
+      "jersey": 90
+    },
+    {
+      "id": "ST2024031",
+      "player_id": "P031",
+      "team_id": "T10",
+      "season_id": "S2024",
+      "jersey": 93
+    },
+    {
+      "id": "ST2024032",
+      "player_id": "P032",
+      "team_id": "T14",
+      "season_id": "S2024",
+      "jersey": 96
+    },
+    {
+      "id": "ST2024033",
+      "player_id": "P033",
+      "team_id": "T11",
+      "season_id": "S2024",
+      "jersey": 0
+    },
+    {
+      "id": "ST2024034",
+      "player_id": "P034",
+      "team_id": "T17",
+      "season_id": "S2024",
+      "jersey": 3
+    },
+    {
+      "id": "ST2024035",
+      "player_id": "P035",
+      "team_id": "T16",
+      "season_id": "S2024",
+      "jersey": 6
+    },
+    {
+      "id": "ST2024036",
+      "player_id": "P036",
+      "team_id": "T13",
+      "season_id": "S2024",
+      "jersey": 9
+    },
+    {
+      "id": "ST2024037",
+      "player_id": "P037",
+      "team_id": "T13",
+      "season_id": "S2024",
+      "jersey": 12
+    },
+    {
+      "id": "ST2024038",
+      "player_id": "P038",
+      "team_id": "T12",
+      "season_id": "S2024",
+      "jersey": 15
+    },
+    {
+      "id": "ST2024039",
+      "player_id": "P039",
+      "team_id": "T10",
+      "season_id": "S2024",
+      "jersey": 18
+    },
+    {
+      "id": "ST2024040",
+      "player_id": "P040",
+      "team_id": "T15",
+      "season_id": "S2024",
+      "jersey": 21
+    }
+  ],
+  "stats": [
+    {
+      "id": "X2020001",
+      "stint_id": "ST2020001",
+      "games": 64,
+      "points": 28.3,
+      "rebounds": 6.7,
+      "assists": 4.6
+    },
+    {
+      "id": "X2020002",
+      "stint_id": "ST2020002",
+      "games": 71,
+      "points": 29.6,
+      "rebounds": 7.4,
+      "assists": 5.7
+    },
+    {
+      "id": "X2020003",
+      "stint_id": "ST2020003",
+      "games": 78,
+      "points": 30.9,
+      "rebounds": 8.1,
+      "assists": 6.8
+    },
+    {
+      "id": "X2020004",
+      "stint_id": "ST2020004",
+      "games": 52,
+      "points": 32.2,
+      "rebounds": 8.8,
+      "assists": 7.9
+    },
+    {
+      "id": "X2020005",
+      "stint_id": "ST2020005",
+      "games": 59,
+      "points": 15.5,
+      "rebounds": 9.5,
+      "assists": 9.0
+    },
+    {
+      "id": "X2020006",
+      "stint_id": "ST2020006",
+      "games": 66,
+      "points": 16.8,
+      "rebounds": 10.2,
+      "assists": 10.1
+    },
+    {
+      "id": "X2020007",
+      "stint_id": "ST2020007",
+      "games": 73,
+      "points": 18.1,
+      "rebounds": 10.9,
+      "assists": 1.7
+    },
+    {
+      "id": "X2020008",
+      "stint_id": "ST2020008",
+      "games": 80,
+      "points": 19.4,
+      "rebounds": 11.6,
+      "assists": 2.8
+    },
+    {
+      "id": "X2020009",
+      "stint_id": "ST2020009",
+      "games": 54,
+      "points": 20.7,
+      "rebounds": 12.3,
+      "assists": 3.9
+    },
+    {
+      "id": "X2020010",
+      "stint_id": "ST2020010",
+      "games": 61,
+      "points": 22.0,
+      "rebounds": 2.0,
+      "assists": 5.0
+    },
+    {
+      "id": "X2020011",
+      "stint_id": "ST2020011",
+      "games": 68,
+      "points": 23.3,
+      "rebounds": 2.7,
+      "assists": 6.1
+    },
+    {
+      "id": "X2020012",
+      "stint_id": "ST2020012",
+      "games": 75,
+      "points": 24.6,
+      "rebounds": 3.4,
+      "assists": 7.2
+    },
+    {
+      "id": "X2020013",
+      "stint_id": "ST2020013",
+      "games": 82,
+      "points": 25.9,
+      "rebounds": 4.1,
+      "assists": 8.3
+    },
+    {
+      "id": "X2020014",
+      "stint_id": "ST2020014",
+      "games": 56,
+      "points": 27.2,
+      "rebounds": 4.8,
+      "assists": 9.4
+    },
+    {
+      "id": "X2020015",
+      "stint_id": "ST2020015",
+      "games": 63,
+      "points": 28.5,
+      "rebounds": 5.5,
+      "assists": 1.0
+    },
+    {
+      "id": "X2020016",
+      "stint_id": "ST2020016",
+      "games": 70,
+      "points": 29.8,
+      "rebounds": 6.2,
+      "assists": 2.1
+    },
+    {
+      "id": "X2020017",
+      "stint_id": "ST2020017",
+      "games": 77,
+      "points": 31.1,
+      "rebounds": 6.9,
+      "assists": 3.2
+    },
+    {
+      "id": "X2020018",
+      "stint_id": "ST2020018",
+      "games": 51,
+      "points": 32.4,
+      "rebounds": 7.6,
+      "assists": 4.3
+    },
+    {
+      "id": "X2020019",
+      "stint_id": "ST2020019",
+      "games": 58,
+      "points": 15.7,
+      "rebounds": 8.3,
+      "assists": 5.4
+    },
+    {
+      "id": "X2020020",
+      "stint_id": "ST2020020",
+      "games": 65,
+      "points": 17.0,
+      "rebounds": 9.0,
+      "assists": 6.5
+    },
+    {
+      "id": "X2020021",
+      "stint_id": "ST2020021",
+      "games": 72,
+      "points": 18.3,
+      "rebounds": 9.7,
+      "assists": 7.6
+    },
+    {
+      "id": "X2020022",
+      "stint_id": "ST2020022",
+      "games": 79,
+      "points": 19.6,
+      "rebounds": 10.4,
+      "assists": 8.7
+    },
+    {
+      "id": "X2020023",
+      "stint_id": "ST2020023",
+      "games": 53,
+      "points": 20.9,
+      "rebounds": 11.1,
+      "assists": 9.8
+    },
+    {
+      "id": "X2020024",
+      "stint_id": "ST2020024",
+      "games": 60,
+      "points": 22.2,
+      "rebounds": 11.8,
+      "assists": 1.4
+    },
+    {
+      "id": "X2020025",
+      "stint_id": "ST2020025",
+      "games": 67,
+      "points": 23.5,
+      "rebounds": 12.5,
+      "assists": 2.5
+    },
+    {
+      "id": "X2020026",
+      "stint_id": "ST2020026",
+      "games": 74,
+      "points": 24.8,
+      "rebounds": 2.2,
+      "assists": 3.6
+    },
+    {
+      "id": "X2020027",
+      "stint_id": "ST2020027",
+      "games": 81,
+      "points": 26.1,
+      "rebounds": 2.9,
+      "assists": 4.7
+    },
+    {
+      "id": "X2020028",
+      "stint_id": "ST2020028",
+      "games": 55,
+      "points": 27.4,
+      "rebounds": 3.6,
+      "assists": 5.8
+    },
+    {
+      "id": "X2020029",
+      "stint_id": "ST2020029",
+      "games": 62,
+      "points": 28.7,
+      "rebounds": 4.3,
+      "assists": 6.9
+    },
+    {
+      "id": "X2020030",
+      "stint_id": "ST2020030",
+      "games": 69,
+      "points": 30.0,
+      "rebounds": 5.0,
+      "assists": 8.0
+    },
+    {
+      "id": "X2020031",
+      "stint_id": "ST2020031",
+      "games": 76,
+      "points": 31.3,
+      "rebounds": 5.7,
+      "assists": 9.1
+    },
+    {
+      "id": "X2020032",
+      "stint_id": "ST2020032",
+      "games": 50,
+      "points": 32.6,
+      "rebounds": 6.4,
+      "assists": 10.2
+    },
+    {
+      "id": "X2020033",
+      "stint_id": "ST2020033",
+      "games": 57,
+      "points": 15.9,
+      "rebounds": 7.1,
+      "assists": 1.8
+    },
+    {
+      "id": "X2020034",
+      "stint_id": "ST2020034",
+      "games": 64,
+      "points": 17.2,
+      "rebounds": 7.8,
+      "assists": 2.9
+    },
+    {
+      "id": "X2020035",
+      "stint_id": "ST2020035",
+      "games": 71,
+      "points": 18.5,
+      "rebounds": 8.5,
+      "assists": 4.0
+    },
+    {
+      "id": "X2020036",
+      "stint_id": "ST2020036",
+      "games": 78,
+      "points": 19.8,
+      "rebounds": 9.2,
+      "assists": 5.1
+    },
+    {
+      "id": "X2020037",
+      "stint_id": "ST2020037",
+      "games": 52,
+      "points": 21.1,
+      "rebounds": 9.9,
+      "assists": 6.2
+    },
+    {
+      "id": "X2020038",
+      "stint_id": "ST2020038",
+      "games": 59,
+      "points": 22.4,
+      "rebounds": 10.6,
+      "assists": 7.3
+    },
+    {
+      "id": "X2020039",
+      "stint_id": "ST2020039",
+      "games": 66,
+      "points": 23.7,
+      "rebounds": 11.3,
+      "assists": 8.4
+    },
+    {
+      "id": "X2020040",
+      "stint_id": "ST2020040",
+      "games": 73,
+      "points": 25.0,
+      "rebounds": 12.0,
+      "assists": 9.5
+    },
+    {
+      "id": "X2021001",
+      "stint_id": "ST2021001",
+      "games": 65,
+      "points": 28.6,
+      "rebounds": 6.8,
+      "assists": 4.7
+    },
+    {
+      "id": "X2021002",
+      "stint_id": "ST2021002",
+      "games": 72,
+      "points": 29.9,
+      "rebounds": 7.5,
+      "assists": 5.8
+    },
+    {
+      "id": "X2021003",
+      "stint_id": "ST2021003",
+      "games": 79,
+      "points": 31.2,
+      "rebounds": 8.2,
+      "assists": 6.9
+    },
+    {
+      "id": "X2021004",
+      "stint_id": "ST2021004",
+      "games": 53,
+      "points": 32.5,
+      "rebounds": 8.9,
+      "assists": 8.0
+    },
+    {
+      "id": "X2021005",
+      "stint_id": "ST2021005",
+      "games": 60,
+      "points": 15.8,
+      "rebounds": 9.6,
+      "assists": 9.1
+    },
+    {
+      "id": "X2021006",
+      "stint_id": "ST2021006",
+      "games": 67,
+      "points": 17.1,
+      "rebounds": 10.3,
+      "assists": 10.2
+    },
+    {
+      "id": "X2021007",
+      "stint_id": "ST2021007",
+      "games": 74,
+      "points": 18.4,
+      "rebounds": 11.0,
+      "assists": 1.8
+    },
+    {
+      "id": "X2021008",
+      "stint_id": "ST2021008",
+      "games": 81,
+      "points": 19.7,
+      "rebounds": 11.7,
+      "assists": 2.9
+    },
+    {
+      "id": "X2021009",
+      "stint_id": "ST2021009",
+      "games": 55,
+      "points": 21.0,
+      "rebounds": 12.4,
+      "assists": 4.0
+    },
+    {
+      "id": "X2021010",
+      "stint_id": "ST2021010",
+      "games": 62,
+      "points": 22.3,
+      "rebounds": 2.1,
+      "assists": 5.1
+    },
+    {
+      "id": "X2021011",
+      "stint_id": "ST2021011",
+      "games": 69,
+      "points": 23.6,
+      "rebounds": 2.8,
+      "assists": 6.2
+    },
+    {
+      "id": "X2021012",
+      "stint_id": "ST2021012",
+      "games": 76,
+      "points": 24.9,
+      "rebounds": 3.5,
+      "assists": 7.3
+    },
+    {
+      "id": "X2021013",
+      "stint_id": "ST2021013",
+      "games": 50,
+      "points": 26.2,
+      "rebounds": 4.2,
+      "assists": 8.4
+    },
+    {
+      "id": "X2021014",
+      "stint_id": "ST2021014",
+      "games": 57,
+      "points": 27.5,
+      "rebounds": 4.9,
+      "assists": 9.5
+    },
+    {
+      "id": "X2021015",
+      "stint_id": "ST2021015",
+      "games": 64,
+      "points": 28.8,
+      "rebounds": 5.6,
+      "assists": 1.1
+    },
+    {
+      "id": "X2021016",
+      "stint_id": "ST2021016",
+      "games": 71,
+      "points": 30.1,
+      "rebounds": 6.3,
+      "assists": 2.2
+    },
+    {
+      "id": "X2021017",
+      "stint_id": "ST2021017",
+      "games": 78,
+      "points": 31.4,
+      "rebounds": 7.0,
+      "assists": 3.3
+    },
+    {
+      "id": "X2021018",
+      "stint_id": "ST2021018",
+      "games": 52,
+      "points": 32.7,
+      "rebounds": 7.7,
+      "assists": 4.4
+    },
+    {
+      "id": "X2021019",
+      "stint_id": "ST2021019",
+      "games": 59,
+      "points": 16.0,
+      "rebounds": 8.4,
+      "assists": 5.5
+    },
+    {
+      "id": "X2021020",
+      "stint_id": "ST2021020",
+      "games": 66,
+      "points": 17.3,
+      "rebounds": 9.1,
+      "assists": 6.6
+    },
+    {
+      "id": "X2021021",
+      "stint_id": "ST2021021",
+      "games": 73,
+      "points": 18.6,
+      "rebounds": 9.8,
+      "assists": 7.7
+    },
+    {
+      "id": "X2021022",
+      "stint_id": "ST2021022",
+      "games": 80,
+      "points": 19.9,
+      "rebounds": 10.5,
+      "assists": 8.8
+    },
+    {
+      "id": "X2021023",
+      "stint_id": "ST2021023",
+      "games": 54,
+      "points": 21.2,
+      "rebounds": 11.2,
+      "assists": 9.9
+    },
+    {
+      "id": "X2021024",
+      "stint_id": "ST2021024",
+      "games": 61,
+      "points": 22.5,
+      "rebounds": 11.9,
+      "assists": 1.5
+    },
+    {
+      "id": "X2021025",
+      "stint_id": "ST2021025",
+      "games": 68,
+      "points": 23.8,
+      "rebounds": 12.6,
+      "assists": 2.6
+    },
+    {
+      "id": "X2021026",
+      "stint_id": "ST2021026",
+      "games": 75,
+      "points": 25.1,
+      "rebounds": 2.3,
+      "assists": 3.7
+    },
+    {
+      "id": "X2021027",
+      "stint_id": "ST2021027",
+      "games": 82,
+      "points": 26.4,
+      "rebounds": 3.0,
+      "assists": 4.8
+    },
+    {
+      "id": "X2021028",
+      "stint_id": "ST2021028",
+      "games": 56,
+      "points": 27.7,
+      "rebounds": 3.7,
+      "assists": 5.9
+    },
+    {
+      "id": "X2021029",
+      "stint_id": "ST2021029",
+      "games": 63,
+      "points": 29.0,
+      "rebounds": 4.4,
+      "assists": 7.0
+    },
+    {
+      "id": "X2021030",
+      "stint_id": "ST2021030",
+      "games": 70,
+      "points": 30.3,
+      "rebounds": 5.1,
+      "assists": 8.1
+    },
+    {
+      "id": "X2021031",
+      "stint_id": "ST2021031",
+      "games": 77,
+      "points": 31.6,
+      "rebounds": 5.8,
+      "assists": 9.2
+    },
+    {
+      "id": "X2021032",
+      "stint_id": "ST2021032",
+      "games": 51,
+      "points": 32.9,
+      "rebounds": 6.5,
+      "assists": 10.3
+    },
+    {
+      "id": "X2021033",
+      "stint_id": "ST2021033",
+      "games": 58,
+      "points": 16.2,
+      "rebounds": 7.2,
+      "assists": 1.9
+    },
+    {
+      "id": "X2021034",
+      "stint_id": "ST2021034",
+      "games": 65,
+      "points": 17.5,
+      "rebounds": 7.9,
+      "assists": 3.0
+    },
+    {
+      "id": "X2021035",
+      "stint_id": "ST2021035",
+      "games": 72,
+      "points": 18.8,
+      "rebounds": 8.6,
+      "assists": 4.1
+    },
+    {
+      "id": "X2021036",
+      "stint_id": "ST2021036",
+      "games": 79,
+      "points": 20.1,
+      "rebounds": 9.3,
+      "assists": 5.2
+    },
+    {
+      "id": "X2021037",
+      "stint_id": "ST2021037",
+      "games": 53,
+      "points": 21.4,
+      "rebounds": 10.0,
+      "assists": 6.3
+    },
+    {
+      "id": "X2021038",
+      "stint_id": "ST2021038",
+      "games": 60,
+      "points": 22.7,
+      "rebounds": 10.7,
+      "assists": 7.4
+    },
+    {
+      "id": "X2021039",
+      "stint_id": "ST2021039",
+      "games": 67,
+      "points": 24.0,
+      "rebounds": 11.4,
+      "assists": 8.5
+    },
+    {
+      "id": "X2021040",
+      "stint_id": "ST2021040",
+      "games": 74,
+      "points": 25.3,
+      "rebounds": 12.1,
+      "assists": 9.6
+    },
+    {
+      "id": "X2022001",
+      "stint_id": "ST2022001",
+      "games": 58,
+      "points": 29.4,
+      "rebounds": 3.7,
+      "assists": 3.1
+    },
+    {
+      "id": "X2022002",
+      "stint_id": "ST2022002",
+      "games": 61,
+      "points": 28.8,
+      "rebounds": 4.4,
+      "assists": 4.2
+    },
+    {
+      "id": "X2022003",
+      "stint_id": "ST2022003",
+      "games": 64,
+      "points": 28.1,
+      "rebounds": 5.1,
+      "assists": 5.3
+    },
+    {
+      "id": "X2022004",
+      "stint_id": "ST2022004",
+      "games": 67,
+      "points": 27.5,
+      "rebounds": 5.8,
+      "assists": 6.4
+    },
+    {
+      "id": "X2022005",
+      "stint_id": "ST2022005",
+      "games": 70,
+      "points": 26.8,
+      "rebounds": 6.5,
+      "assists": 7.5
+    },
+    {
+      "id": "X2022006",
+      "stint_id": "ST2022006",
+      "games": 73,
+      "points": 26.1,
+      "rebounds": 7.2,
+      "assists": 8.6
+    },
+    {
+      "id": "X2022007",
+      "stint_id": "ST2022007",
+      "games": 76,
+      "points": 25.5,
+      "rebounds": 7.9,
+      "assists": 2.2
+    },
+    {
+      "id": "X2022008",
+      "stint_id": "ST2022008",
+      "games": 79,
+      "points": 24.9,
+      "rebounds": 8.6,
+      "assists": 3.3
+    },
+    {
+      "id": "X2022009",
+      "stint_id": "ST2022009",
+      "games": 57,
+      "points": 24.2,
+      "rebounds": 9.3,
+      "assists": 4.4
+    },
+    {
+      "id": "X2022010",
+      "stint_id": "ST2022010",
+      "games": 60,
+      "points": 23.6,
+      "rebounds": 10.0,
+      "assists": 5.5
+    },
+    {
+      "id": "X2022011",
+      "stint_id": "ST2022011",
+      "games": 63,
+      "points": 22.9,
+      "rebounds": 10.7,
+      "assists": 6.6
+    },
+    {
+      "id": "X2022012",
+      "stint_id": "ST2022012",
+      "games": 66,
+      "points": 22.2,
+      "rebounds": 11.4,
+      "assists": 7.7
+    },
+    {
+      "id": "X2022013",
+      "stint_id": "ST2022013",
+      "games": 69,
+      "points": 21.6,
+      "rebounds": 3.6,
+      "assists": 8.8
+    },
+    {
+      "id": "X2022014",
+      "stint_id": "ST2022014",
+      "games": 72,
+      "points": 20.9,
+      "rebounds": 4.3,
+      "assists": 2.4
+    },
+    {
+      "id": "X2022015",
+      "stint_id": "ST2022015",
+      "games": 75,
+      "points": 20.3,
+      "rebounds": 5.0,
+      "assists": 3.5
+    },
+    {
+      "id": "X2022016",
+      "stint_id": "ST2022016",
+      "games": 78,
+      "points": 19.6,
+      "rebounds": 5.7,
+      "assists": 4.6
+    },
+    {
+      "id": "X2022017",
+      "stint_id": "ST2022017",
+      "games": 79,
+      "points": 31.7,
+      "rebounds": 7.1,
+      "assists": 3.4
+    },
+    {
+      "id": "X2022018",
+      "stint_id": "ST2022018",
+      "games": 53,
+      "points": 15.0,
+      "rebounds": 7.8,
+      "assists": 4.5
+    },
+    {
+      "id": "X2022019",
+      "stint_id": "ST2022019",
+      "games": 60,
+      "points": 16.3,
+      "rebounds": 8.5,
+      "assists": 5.6
+    },
+    {
+      "id": "X2022020",
+      "stint_id": "ST2022020",
+      "games": 67,
+      "points": 17.6,
+      "rebounds": 9.2,
+      "assists": 6.7
+    },
+    {
+      "id": "X2022021",
+      "stint_id": "ST2022021",
+      "games": 74,
+      "points": 18.9,
+      "rebounds": 9.9,
+      "assists": 7.8
+    },
+    {
+      "id": "X2022022",
+      "stint_id": "ST2022022",
+      "games": 81,
+      "points": 20.2,
+      "rebounds": 10.6,
+      "assists": 8.9
+    },
+    {
+      "id": "X2022023",
+      "stint_id": "ST2022023",
+      "games": 55,
+      "points": 21.5,
+      "rebounds": 11.3,
+      "assists": 10.0
+    },
+    {
+      "id": "X2022024",
+      "stint_id": "ST2022024",
+      "games": 62,
+      "points": 22.8,
+      "rebounds": 12.0,
+      "assists": 1.6
+    },
+    {
+      "id": "X2022025",
+      "stint_id": "ST2022025",
+      "games": 69,
+      "points": 24.1,
+      "rebounds": 12.7,
+      "assists": 2.7
+    },
+    {
+      "id": "X2022026",
+      "stint_id": "ST2022026",
+      "games": 76,
+      "points": 25.4,
+      "rebounds": 2.4,
+      "assists": 3.8
+    },
+    {
+      "id": "X2022027",
+      "stint_id": "ST2022027",
+      "games": 50,
+      "points": 26.7,
+      "rebounds": 3.1,
+      "assists": 4.9
+    },
+    {
+      "id": "X2022028",
+      "stint_id": "ST2022028",
+      "games": 57,
+      "points": 28.0,
+      "rebounds": 3.8,
+      "assists": 6.0
+    },
+    {
+      "id": "X2022029",
+      "stint_id": "ST2022029",
+      "games": 64,
+      "points": 29.3,
+      "rebounds": 4.5,
+      "assists": 7.1
+    },
+    {
+      "id": "X2022030",
+      "stint_id": "ST2022030",
+      "games": 71,
+      "points": 30.6,
+      "rebounds": 5.2,
+      "assists": 8.2
+    },
+    {
+      "id": "X2022031",
+      "stint_id": "ST2022031",
+      "games": 78,
+      "points": 31.9,
+      "rebounds": 5.9,
+      "assists": 9.3
+    },
+    {
+      "id": "X2022032",
+      "stint_id": "ST2022032",
+      "games": 52,
+      "points": 15.2,
+      "rebounds": 6.6,
+      "assists": 10.4
+    },
+    {
+      "id": "X2022033",
+      "stint_id": "ST2022033",
+      "games": 59,
+      "points": 16.5,
+      "rebounds": 7.3,
+      "assists": 2.0
+    },
+    {
+      "id": "X2022034",
+      "stint_id": "ST2022034",
+      "games": 66,
+      "points": 17.8,
+      "rebounds": 8.0,
+      "assists": 3.1
+    },
+    {
+      "id": "X2022035",
+      "stint_id": "ST2022035",
+      "games": 73,
+      "points": 19.1,
+      "rebounds": 8.7,
+      "assists": 4.2
+    },
+    {
+      "id": "X2022036",
+      "stint_id": "ST2022036",
+      "games": 80,
+      "points": 20.4,
+      "rebounds": 9.4,
+      "assists": 5.3
+    },
+    {
+      "id": "X2022037",
+      "stint_id": "ST2022037",
+      "games": 54,
+      "points": 21.7,
+      "rebounds": 10.1,
+      "assists": 6.4
+    },
+    {
+      "id": "X2022038",
+      "stint_id": "ST2022038",
+      "games": 61,
+      "points": 23.0,
+      "rebounds": 10.8,
+      "assists": 7.5
+    },
+    {
+      "id": "X2022039",
+      "stint_id": "ST2022039",
+      "games": 68,
+      "points": 24.3,
+      "rebounds": 11.5,
+      "assists": 8.6
+    },
+    {
+      "id": "X2022040",
+      "stint_id": "ST2022040",
+      "games": 75,
+      "points": 25.6,
+      "rebounds": 12.2,
+      "assists": 9.7
+    },
+    {
+      "id": "X2023001",
+      "stint_id": "ST2023001",
+      "games": 58,
+      "points": 30.2,
+      "rebounds": 3.7,
+      "assists": 3.1
+    },
+    {
+      "id": "X2023002",
+      "stint_id": "ST2023002",
+      "games": 61,
+      "points": 29.6,
+      "rebounds": 4.4,
+      "assists": 4.2
+    },
+    {
+      "id": "X2023003",
+      "stint_id": "ST2023003",
+      "games": 64,
+      "points": 28.9,
+      "rebounds": 5.1,
+      "assists": 5.3
+    },
+    {
+      "id": "X2023004",
+      "stint_id": "ST2023004",
+      "games": 67,
+      "points": 28.3,
+      "rebounds": 5.8,
+      "assists": 6.4
+    },
+    {
+      "id": "X2023005",
+      "stint_id": "ST2023005",
+      "games": 70,
+      "points": 27.6,
+      "rebounds": 6.5,
+      "assists": 7.5
+    },
+    {
+      "id": "X2023006",
+      "stint_id": "ST2023006",
+      "games": 73,
+      "points": 26.9,
+      "rebounds": 7.2,
+      "assists": 8.6
+    },
+    {
+      "id": "X2023007",
+      "stint_id": "ST2023007",
+      "games": 76,
+      "points": 26.3,
+      "rebounds": 7.9,
+      "assists": 2.2
+    },
+    {
+      "id": "X2023008",
+      "stint_id": "ST2023008",
+      "games": 79,
+      "points": 25.7,
+      "rebounds": 8.6,
+      "assists": 3.3
+    },
+    {
+      "id": "X2023009",
+      "stint_id": "ST2023009",
+      "games": 57,
+      "points": 25.0,
+      "rebounds": 9.3,
+      "assists": 4.4
+    },
+    {
+      "id": "X2023010",
+      "stint_id": "ST2023010",
+      "games": 60,
+      "points": 24.4,
+      "rebounds": 10.0,
+      "assists": 5.5
+    },
+    {
+      "id": "X2023011",
+      "stint_id": "ST2023011",
+      "games": 63,
+      "points": 23.7,
+      "rebounds": 10.7,
+      "assists": 6.6
+    },
+    {
+      "id": "X2023012",
+      "stint_id": "ST2023012",
+      "games": 66,
+      "points": 23.1,
+      "rebounds": 11.4,
+      "assists": 7.7
+    },
+    {
+      "id": "X2023013",
+      "stint_id": "ST2023013",
+      "games": 69,
+      "points": 22.4,
+      "rebounds": 3.6,
+      "assists": 8.8
+    },
+    {
+      "id": "X2023014",
+      "stint_id": "ST2023014",
+      "games": 72,
+      "points": 21.8,
+      "rebounds": 4.3,
+      "assists": 2.4
+    },
+    {
+      "id": "X2023015",
+      "stint_id": "ST2023015",
+      "games": 75,
+      "points": 21.1,
+      "rebounds": 5.0,
+      "assists": 3.5
+    },
+    {
+      "id": "X2023016",
+      "stint_id": "ST2023016",
+      "games": 78,
+      "points": 20.4,
+      "rebounds": 5.7,
+      "assists": 4.6
+    },
+    {
+      "id": "X2023017",
+      "stint_id": "ST2023017",
+      "games": 80,
+      "points": 32.0,
+      "rebounds": 7.2,
+      "assists": 3.5
+    },
+    {
+      "id": "X2023018",
+      "stint_id": "ST2023018",
+      "games": 54,
+      "points": 15.3,
+      "rebounds": 7.9,
+      "assists": 4.6
+    },
+    {
+      "id": "X2023019",
+      "stint_id": "ST2023019",
+      "games": 61,
+      "points": 16.6,
+      "rebounds": 8.6,
+      "assists": 5.7
+    },
+    {
+      "id": "X2023020",
+      "stint_id": "ST2023020",
+      "games": 68,
+      "points": 17.9,
+      "rebounds": 9.3,
+      "assists": 6.8
+    },
+    {
+      "id": "X2023021",
+      "stint_id": "ST2023021",
+      "games": 75,
+      "points": 19.2,
+      "rebounds": 10.0,
+      "assists": 7.9
+    },
+    {
+      "id": "X2023022",
+      "stint_id": "ST2023022",
+      "games": 82,
+      "points": 20.5,
+      "rebounds": 10.7,
+      "assists": 9.0
+    },
+    {
+      "id": "X2023023",
+      "stint_id": "ST2023023",
+      "games": 56,
+      "points": 21.8,
+      "rebounds": 11.4,
+      "assists": 10.1
+    },
+    {
+      "id": "X2023024",
+      "stint_id": "ST2023024",
+      "games": 63,
+      "points": 23.1,
+      "rebounds": 12.1,
+      "assists": 1.7
+    },
+    {
+      "id": "X2023025",
+      "stint_id": "ST2023025",
+      "games": 70,
+      "points": 24.4,
+      "rebounds": 12.8,
+      "assists": 2.8
+    },
+    {
+      "id": "X2023026",
+      "stint_id": "ST2023026",
+      "games": 77,
+      "points": 25.7,
+      "rebounds": 2.5,
+      "assists": 3.9
+    },
+    {
+      "id": "X2023027",
+      "stint_id": "ST2023027",
+      "games": 51,
+      "points": 27.0,
+      "rebounds": 3.2,
+      "assists": 5.0
+    },
+    {
+      "id": "X2023028",
+      "stint_id": "ST2023028",
+      "games": 58,
+      "points": 28.3,
+      "rebounds": 3.9,
+      "assists": 6.1
+    },
+    {
+      "id": "X2023029",
+      "stint_id": "ST2023029",
+      "games": 65,
+      "points": 29.6,
+      "rebounds": 4.6,
+      "assists": 7.2
+    },
+    {
+      "id": "X2023030",
+      "stint_id": "ST2023030",
+      "games": 72,
+      "points": 30.9,
+      "rebounds": 5.3,
+      "assists": 8.3
+    },
+    {
+      "id": "X2023031",
+      "stint_id": "ST2023031",
+      "games": 79,
+      "points": 32.2,
+      "rebounds": 6.0,
+      "assists": 9.4
+    },
+    {
+      "id": "X2023032",
+      "stint_id": "ST2023032",
+      "games": 53,
+      "points": 15.5,
+      "rebounds": 6.7,
+      "assists": 1.0
+    },
+    {
+      "id": "X2023033",
+      "stint_id": "ST2023033",
+      "games": 60,
+      "points": 16.8,
+      "rebounds": 7.4,
+      "assists": 2.1
+    },
+    {
+      "id": "X2023034",
+      "stint_id": "ST2023034",
+      "games": 67,
+      "points": 18.1,
+      "rebounds": 8.1,
+      "assists": 3.2
+    },
+    {
+      "id": "X2023035",
+      "stint_id": "ST2023035",
+      "games": 74,
+      "points": 19.4,
+      "rebounds": 8.8,
+      "assists": 4.3
+    },
+    {
+      "id": "X2023036",
+      "stint_id": "ST2023036",
+      "games": 81,
+      "points": 20.7,
+      "rebounds": 9.5,
+      "assists": 5.4
+    },
+    {
+      "id": "X2023037",
+      "stint_id": "ST2023037",
+      "games": 55,
+      "points": 22.0,
+      "rebounds": 10.2,
+      "assists": 6.5
+    },
+    {
+      "id": "X2023038",
+      "stint_id": "ST2023038",
+      "games": 62,
+      "points": 23.3,
+      "rebounds": 10.9,
+      "assists": 7.6
+    },
+    {
+      "id": "X2023039",
+      "stint_id": "ST2023039",
+      "games": 69,
+      "points": 24.6,
+      "rebounds": 11.6,
+      "assists": 8.7
+    },
+    {
+      "id": "X2023040",
+      "stint_id": "ST2023040",
+      "games": 76,
+      "points": 25.9,
+      "rebounds": 12.3,
+      "assists": 9.8
+    },
+    {
+      "id": "X2024001",
+      "stint_id": "ST2024001",
+      "games": 58,
+      "points": 31.0,
+      "rebounds": 3.7,
+      "assists": 3.1
+    },
+    {
+      "id": "X2024002",
+      "stint_id": "ST2024002",
+      "games": 61,
+      "points": 30.4,
+      "rebounds": 4.4,
+      "assists": 4.2
+    },
+    {
+      "id": "X2024003",
+      "stint_id": "ST2024003",
+      "games": 64,
+      "points": 29.7,
+      "rebounds": 5.1,
+      "assists": 5.3
+    },
+    {
+      "id": "X2024004",
+      "stint_id": "ST2024004",
+      "games": 67,
+      "points": 29.1,
+      "rebounds": 5.8,
+      "assists": 6.4
+    },
+    {
+      "id": "X2024005",
+      "stint_id": "ST2024005",
+      "games": 70,
+      "points": 28.4,
+      "rebounds": 6.5,
+      "assists": 7.5
+    },
+    {
+      "id": "X2024006",
+      "stint_id": "ST2024006",
+      "games": 73,
+      "points": 27.8,
+      "rebounds": 7.2,
+      "assists": 8.6
+    },
+    {
+      "id": "X2024007",
+      "stint_id": "ST2024007",
+      "games": 76,
+      "points": 27.1,
+      "rebounds": 7.9,
+      "assists": 2.2
+    },
+    {
+      "id": "X2024008",
+      "stint_id": "ST2024008",
+      "games": 79,
+      "points": 26.5,
+      "rebounds": 8.6,
+      "assists": 3.3
+    },
+    {
+      "id": "X2024009",
+      "stint_id": "ST2024009",
+      "games": 57,
+      "points": 25.8,
+      "rebounds": 9.3,
+      "assists": 4.4
+    },
+    {
+      "id": "X2024010",
+      "stint_id": "ST2024010",
+      "games": 60,
+      "points": 25.2,
+      "rebounds": 10.0,
+      "assists": 5.5
+    },
+    {
+      "id": "X2024011",
+      "stint_id": "ST2024011",
+      "games": 63,
+      "points": 24.5,
+      "rebounds": 10.7,
+      "assists": 6.6
+    },
+    {
+      "id": "X2024012",
+      "stint_id": "ST2024012",
+      "games": 66,
+      "points": 23.9,
+      "rebounds": 11.4,
+      "assists": 7.7
+    },
+    {
+      "id": "X2024013",
+      "stint_id": "ST2024013",
+      "games": 69,
+      "points": 23.2,
+      "rebounds": 3.6,
+      "assists": 8.8
+    },
+    {
+      "id": "X2024014",
+      "stint_id": "ST2024014",
+      "games": 72,
+      "points": 22.6,
+      "rebounds": 4.3,
+      "assists": 2.4
+    },
+    {
+      "id": "X2024015",
+      "stint_id": "ST2024015",
+      "games": 75,
+      "points": 21.9,
+      "rebounds": 5.0,
+      "assists": 3.5
+    },
+    {
+      "id": "X2024016",
+      "stint_id": "ST2024016",
+      "games": 78,
+      "points": 21.2,
+      "rebounds": 5.7,
+      "assists": 4.6
+    },
+    {
+      "id": "X2024017",
+      "stint_id": "ST2024017",
+      "games": 81,
+      "points": 32.3,
+      "rebounds": 7.3,
+      "assists": 3.6
+    },
+    {
+      "id": "X2024018",
+      "stint_id": "ST2024018",
+      "games": 55,
+      "points": 15.6,
+      "rebounds": 8.0,
+      "assists": 4.7
+    },
+    {
+      "id": "X2024019",
+      "stint_id": "ST2024019",
+      "games": 62,
+      "points": 16.9,
+      "rebounds": 8.7,
+      "assists": 5.8
+    },
+    {
+      "id": "X2024020",
+      "stint_id": "ST2024020",
+      "games": 69,
+      "points": 18.2,
+      "rebounds": 9.4,
+      "assists": 6.9
+    },
+    {
+      "id": "X2024021",
+      "stint_id": "ST2024021",
+      "games": 76,
+      "points": 19.5,
+      "rebounds": 10.1,
+      "assists": 8.0
+    },
+    {
+      "id": "X2024022",
+      "stint_id": "ST2024022",
+      "games": 50,
+      "points": 20.8,
+      "rebounds": 10.8,
+      "assists": 9.1
+    },
+    {
+      "id": "X2024023",
+      "stint_id": "ST2024023",
+      "games": 57,
+      "points": 22.1,
+      "rebounds": 11.5,
+      "assists": 10.2
+    },
+    {
+      "id": "X2024024",
+      "stint_id": "ST2024024",
+      "games": 64,
+      "points": 23.4,
+      "rebounds": 12.2,
+      "assists": 1.8
+    },
+    {
+      "id": "X2024025",
+      "stint_id": "ST2024025",
+      "games": 71,
+      "points": 24.7,
+      "rebounds": 12.9,
+      "assists": 2.9
+    },
+    {
+      "id": "X2024026",
+      "stint_id": "ST2024026",
+      "games": 78,
+      "points": 26.0,
+      "rebounds": 2.6,
+      "assists": 4.0
+    },
+    {
+      "id": "X2024027",
+      "stint_id": "ST2024027",
+      "games": 52,
+      "points": 27.3,
+      "rebounds": 3.3,
+      "assists": 5.1
+    },
+    {
+      "id": "X2024028",
+      "stint_id": "ST2024028",
+      "games": 59,
+      "points": 28.6,
+      "rebounds": 4.0,
+      "assists": 6.2
+    },
+    {
+      "id": "X2024029",
+      "stint_id": "ST2024029",
+      "games": 66,
+      "points": 29.9,
+      "rebounds": 4.7,
+      "assists": 7.3
+    },
+    {
+      "id": "X2024030",
+      "stint_id": "ST2024030",
+      "games": 73,
+      "points": 31.2,
+      "rebounds": 5.4,
+      "assists": 8.4
+    },
+    {
+      "id": "X2024031",
+      "stint_id": "ST2024031",
+      "games": 80,
+      "points": 32.5,
+      "rebounds": 6.1,
+      "assists": 9.5
+    },
+    {
+      "id": "X2024032",
+      "stint_id": "ST2024032",
+      "games": 54,
+      "points": 15.8,
+      "rebounds": 6.8,
+      "assists": 1.1
+    },
+    {
+      "id": "X2024033",
+      "stint_id": "ST2024033",
+      "games": 61,
+      "points": 17.1,
+      "rebounds": 7.5,
+      "assists": 2.2
+    },
+    {
+      "id": "X2024034",
+      "stint_id": "ST2024034",
+      "games": 68,
+      "points": 18.4,
+      "rebounds": 8.2,
+      "assists": 3.3
+    },
+    {
+      "id": "X2024035",
+      "stint_id": "ST2024035",
+      "games": 75,
+      "points": 19.7,
+      "rebounds": 8.9,
+      "assists": 4.4
+    },
+    {
+      "id": "X2024036",
+      "stint_id": "ST2024036",
+      "games": 82,
+      "points": 21.0,
+      "rebounds": 9.6,
+      "assists": 5.5
+    },
+    {
+      "id": "X2024037",
+      "stint_id": "ST2024037",
+      "games": 56,
+      "points": 22.3,
+      "rebounds": 10.3,
+      "assists": 6.6
+    },
+    {
+      "id": "X2024038",
+      "stint_id": "ST2024038",
+      "games": 63,
+      "points": 23.6,
+      "rebounds": 11.0,
+      "assists": 7.7
+    },
+    {
+      "id": "X2024039",
+      "stint_id": "ST2024039",
+      "games": 70,
+      "points": 24.9,
+      "rebounds": 11.7,
+      "assists": 8.8
+    },
+    {
+      "id": "X2024040",
+      "stint_id": "ST2024040",
+      "games": 77,
+      "points": 26.2,
+      "rebounds": 12.4,
+      "assists": 9.9
+    }
+  ],
+  "awards": [
+    {
+      "id": "AW01",
+      "name": "赛季 MVP",
+      "description": "模拟荣誉，用于多对多关联演示"
+    },
+    {
+      "id": "AW02",
+      "name": "全明星",
+      "description": "模拟荣誉"
+    },
+    {
+      "id": "AW03",
+      "name": "最佳阵容",
+      "description": "模拟荣誉"
+    },
+    {
+      "id": "AW04",
+      "name": "最佳防守阵容",
+      "description": "可编辑的荣誉分类；获奖关联为样本记录。"
+    },
+    {
+      "id": "AW05",
+      "name": "进步球员",
+      "description": "可编辑的荣誉分类；获奖关联为样本记录。"
+    },
+    {
+      "id": "AW06",
+      "name": "最佳新秀",
+      "description": "可编辑的荣誉分类；获奖关联为样本记录。"
+    }
+  ],
+  "honors": [
+    {
+      "id": "H001",
+      "player_id": "P001",
+      "award_id": "AW02",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H002",
+      "player_id": "P002",
+      "award_id": "AW03",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H003",
+      "player_id": "P003",
+      "award_id": "AW01",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H004",
+      "player_id": "P004",
+      "award_id": "AW02",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H005",
+      "player_id": "P005",
+      "award_id": "AW03",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H006",
+      "player_id": "P006",
+      "award_id": "AW01",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H007",
+      "player_id": "P007",
+      "award_id": "AW02",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H008",
+      "player_id": "P008",
+      "award_id": "AW03",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H009",
+      "player_id": "P009",
+      "award_id": "AW01",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H010",
+      "player_id": "P010",
+      "award_id": "AW02",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H011",
+      "player_id": "P011",
+      "award_id": "AW03",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H012",
+      "player_id": "P012",
+      "award_id": "AW01",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H013",
+      "player_id": "P013",
+      "award_id": "AW02",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H014",
+      "player_id": "P014",
+      "award_id": "AW03",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H015",
+      "player_id": "P015",
+      "award_id": "AW01",
+      "season_id": "S2024"
+    },
+    {
+      "id": "H016",
+      "player_id": "P016",
+      "award_id": "AW02",
+      "season_id": "S2024"
+    },
+    {
+      "id": "HX2021001",
+      "player_id": "P001",
+      "award_id": "AW02",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021002",
+      "player_id": "P002",
+      "award_id": "AW03",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021003",
+      "player_id": "P003",
+      "award_id": "AW04",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021004",
+      "player_id": "P004",
+      "award_id": "AW05",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021005",
+      "player_id": "P005",
+      "award_id": "AW06",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021006",
+      "player_id": "P006",
+      "award_id": "AW01",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021007",
+      "player_id": "P007",
+      "award_id": "AW02",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021008",
+      "player_id": "P008",
+      "award_id": "AW03",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021009",
+      "player_id": "P009",
+      "award_id": "AW04",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021010",
+      "player_id": "P010",
+      "award_id": "AW05",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021011",
+      "player_id": "P011",
+      "award_id": "AW06",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021012",
+      "player_id": "P012",
+      "award_id": "AW01",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021013",
+      "player_id": "P013",
+      "award_id": "AW02",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021014",
+      "player_id": "P014",
+      "award_id": "AW03",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021015",
+      "player_id": "P015",
+      "award_id": "AW04",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021016",
+      "player_id": "P016",
+      "award_id": "AW05",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021017",
+      "player_id": "P017",
+      "award_id": "AW06",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021018",
+      "player_id": "P018",
+      "award_id": "AW01",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021019",
+      "player_id": "P019",
+      "award_id": "AW02",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021020",
+      "player_id": "P020",
+      "award_id": "AW03",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021021",
+      "player_id": "P021",
+      "award_id": "AW04",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021022",
+      "player_id": "P022",
+      "award_id": "AW05",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021023",
+      "player_id": "P023",
+      "award_id": "AW06",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021024",
+      "player_id": "P024",
+      "award_id": "AW01",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021025",
+      "player_id": "P025",
+      "award_id": "AW02",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021026",
+      "player_id": "P026",
+      "award_id": "AW03",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021027",
+      "player_id": "P027",
+      "award_id": "AW04",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021028",
+      "player_id": "P028",
+      "award_id": "AW05",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021029",
+      "player_id": "P029",
+      "award_id": "AW06",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021030",
+      "player_id": "P030",
+      "award_id": "AW01",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021031",
+      "player_id": "P031",
+      "award_id": "AW02",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021032",
+      "player_id": "P032",
+      "award_id": "AW03",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021033",
+      "player_id": "P033",
+      "award_id": "AW04",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021034",
+      "player_id": "P034",
+      "award_id": "AW05",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021035",
+      "player_id": "P035",
+      "award_id": "AW06",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021036",
+      "player_id": "P036",
+      "award_id": "AW01",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021037",
+      "player_id": "P037",
+      "award_id": "AW02",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021038",
+      "player_id": "P038",
+      "award_id": "AW03",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021039",
+      "player_id": "P039",
+      "award_id": "AW04",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2021040",
+      "player_id": "P040",
+      "award_id": "AW05",
+      "season_id": "S2021"
+    },
+    {
+      "id": "HX2023001",
+      "player_id": "P001",
+      "award_id": "AW02",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023002",
+      "player_id": "P002",
+      "award_id": "AW03",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023003",
+      "player_id": "P003",
+      "award_id": "AW04",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023004",
+      "player_id": "P004",
+      "award_id": "AW05",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023005",
+      "player_id": "P005",
+      "award_id": "AW06",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023006",
+      "player_id": "P006",
+      "award_id": "AW01",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023007",
+      "player_id": "P007",
+      "award_id": "AW02",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023008",
+      "player_id": "P008",
+      "award_id": "AW03",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023009",
+      "player_id": "P009",
+      "award_id": "AW04",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023010",
+      "player_id": "P010",
+      "award_id": "AW05",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023011",
+      "player_id": "P011",
+      "award_id": "AW06",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023012",
+      "player_id": "P012",
+      "award_id": "AW01",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023013",
+      "player_id": "P013",
+      "award_id": "AW02",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023014",
+      "player_id": "P014",
+      "award_id": "AW03",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023015",
+      "player_id": "P015",
+      "award_id": "AW04",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023016",
+      "player_id": "P016",
+      "award_id": "AW05",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023017",
+      "player_id": "P017",
+      "award_id": "AW06",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023018",
+      "player_id": "P018",
+      "award_id": "AW01",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023019",
+      "player_id": "P019",
+      "award_id": "AW02",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023020",
+      "player_id": "P020",
+      "award_id": "AW03",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023021",
+      "player_id": "P021",
+      "award_id": "AW04",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023022",
+      "player_id": "P022",
+      "award_id": "AW05",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023023",
+      "player_id": "P023",
+      "award_id": "AW06",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023024",
+      "player_id": "P024",
+      "award_id": "AW01",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023025",
+      "player_id": "P025",
+      "award_id": "AW02",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023026",
+      "player_id": "P026",
+      "award_id": "AW03",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023027",
+      "player_id": "P027",
+      "award_id": "AW04",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023028",
+      "player_id": "P028",
+      "award_id": "AW05",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023029",
+      "player_id": "P029",
+      "award_id": "AW06",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023030",
+      "player_id": "P030",
+      "award_id": "AW01",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023031",
+      "player_id": "P031",
+      "award_id": "AW02",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023032",
+      "player_id": "P032",
+      "award_id": "AW03",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023033",
+      "player_id": "P033",
+      "award_id": "AW04",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023034",
+      "player_id": "P034",
+      "award_id": "AW05",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023035",
+      "player_id": "P035",
+      "award_id": "AW06",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023036",
+      "player_id": "P036",
+      "award_id": "AW01",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023037",
+      "player_id": "P037",
+      "award_id": "AW02",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023038",
+      "player_id": "P038",
+      "award_id": "AW03",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023039",
+      "player_id": "P039",
+      "award_id": "AW04",
+      "season_id": "S2023"
+    },
+    {
+      "id": "HX2023040",
+      "player_id": "P040",
+      "award_id": "AW05",
+      "season_id": "S2023"
+    }
+  ]
+}
