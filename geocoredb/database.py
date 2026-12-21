@@ -368,6 +368,8 @@ class GeoCoreDB:
                 new_rid = self.catalog.update_row_physical(t_key, rid, validated)
                 self._index_insert(t_key, new_rid, validated)
                 updated += 1
+        if updated:
+            self._invalidate_cbo_stats(t_key)
         return {
             "ok": True,
             "statement_type": "UPDATE",
@@ -396,6 +398,8 @@ class GeoCoreDB:
                 self.catalog.delete_row_physical(rid)
                 self._index_delete(t_key, rid, row)
                 deleted += 1
+        if deleted:
+            self._invalidate_cbo_stats(t_key)
         return {
             "ok": True,
             "statement_type": "DELETE",
@@ -475,12 +479,12 @@ class GeoCoreDB:
                 aligned_next.append({cols[i]: vals[i] if i < len(vals) else None for i in range(len(cols))})
             rows = rows + aligned_next
             if not is_all:
-                seen = []
+                seen = set()
                 dedup = []
                 for r in rows:
                     key = tuple(sorted((k, str(v)) for k, v in r.items()))
                     if key not in seen:
-                        seen.append(key)
+                        seen.add(key)
                         dedup.append(r)
                 rows = dedup
 
@@ -497,7 +501,10 @@ class GeoCoreDB:
     ) -> Tuple[List[str], List[Dict[str, Any]], ExplainNode]:
         if telemetry is None:
             telemetry = {"rows_scanned": 0, "rtree_pruning_ratios": [], "join_stats": []}
+        trace = telemetry.setdefault("trace", [])
 
+        # 修复：RBO 分支未定义 cbo_meta 导致 UnboundLocalError
+        cbo_meta: Dict[str, Any] = {}
         if optimizer_mode.upper() == "CBO":
             if not hasattr(self, "cbo_optimizer"):
                 self.cbo_optimizer = CBOOptimizer(self.catalog)
@@ -514,18 +521,49 @@ class GeoCoreDB:
             ctx_rows = [{}]
         else:
             left_alias = stmt.from_table.alias or stmt.from_table.name
-            ctx_rows = self._execute_scan(scan_plans[left_alias], telemetry)
+            ctx_rows = self._traced_scan(scan_plans[left_alias], telemetry, trace)
 
-            for j_clause in stmt.joins:
+            join_clauses = stmt.joins
+            planned_aliases = cbo_meta.get("recommended_join_order", [])
+            if (
+                optimizer_mode.upper() == "CBO"
+                and stmt.joins
+                and len(planned_aliases) == len(stmt.joins) + 1
+                and set(planned_aliases) == set(scan_plans)
+                and planned_aliases[0] == left_alias
+            ):
+                clauses_by_alias = {
+                    clause.table.alias or clause.table.name: clause
+                    for clause in stmt.joins
+                }
+                join_clauses = [clauses_by_alias[alias] for alias in planned_aliases[1:]]
+
+            for j_clause in join_clauses:
                 r_alias = j_clause.table.alias or j_clause.table.name
-                right_rows = self._execute_scan(scan_plans[r_alias], telemetry)
+                right_rows = self._traced_scan(scan_plans[r_alias], telemetry, trace)
+                left_in = len(ctx_rows)
+                t_join = time.perf_counter()
                 ctx_rows, j_stat = self._execute_join_step(
                     ctx_rows, right_rows, j_clause.on_cond, j_clause.join_type, eff_join, r_alias, scan_plans[r_alias].table_name
                 )
                 telemetry["join_stats"].append(j_stat)
+                trace.append({
+                    "kind": "join",
+                    "operator": f"{j_stat.get('strategy', eff_join)} JOIN",
+                    "alias": r_alias,
+                    "table": scan_plans[r_alias].table_name,
+                    "join_type": j_clause.join_type,
+                    "rows_in": [left_in, len(right_rows)],
+                    "rows_out": len(ctx_rows),
+                    "comparisons": j_stat.get("comparisons"),
+                    "build_side": j_stat.get("build_side"),
+                    "ms": round((time.perf_counter() - t_join) * 1000, 3),
+                })
 
             # 应用剩余 WHERE 条件（跨表/子查询）
             if residual_where:
+                t_filter = time.perf_counter()
+                filter_in = len(ctx_rows)
                 sub_cache: Dict[int, Any] = {}
                 semi_cache: Dict[int, Any] = {}
                 outer_aliases = set(scan_plans.keys())
@@ -547,9 +585,42 @@ class GeoCoreDB:
                     if ok:
                         filtered.append(row)
                 ctx_rows = filtered
+                trace.append({
+                    "kind": "filter",
+                    "operator": "Filter",
+                    "predicates": len(residual_where),
+                    "rows_in": [filter_in],
+                    "rows_out": len(ctx_rows),
+                    "ms": round((time.perf_counter() - t_filter) * 1000, 3),
+                })
 
         cols, final_rows = self._finish_select_pipeline(stmt, ctx_rows, telemetry, outer_row)
         return cols, final_rows, explain
+
+    def _traced_scan(
+        self, plan: ScanPlan, telemetry: Dict[str, Any], trace: List[Dict[str, Any]]
+    ) -> List[Dict[str, Any]]:
+        """执行单表扫描并记录访问路径、索引命中行数、谓词过滤后行数与耗时。"""
+        before_scanned = telemetry["rows_scanned"]
+        before_prune = len(telemetry["rtree_pruning_ratios"])
+        t0 = time.perf_counter()
+        rows = self._execute_scan(plan, telemetry)
+        prune = telemetry["rtree_pruning_ratios"][before_prune:]
+        schema = self.catalog.tables.get(plan.table_name.upper())
+        trace.append({
+            "kind": "scan",
+            "operator": plan.access_path,
+            "alias": plan.alias,
+            "table": plan.table_name,
+            "index": plan.index_name,
+            "pushed_predicates": len(plan.pushed_predicates),
+            "table_rows": len(self.catalog.scan_table_with_rids(plan.table_name)) if schema and plan.access_path != "FullTableScan" else None,
+            "rows_in": [telemetry["rows_scanned"] - before_scanned],
+            "rows_out": len(rows),
+            "pruning_ratio": prune[0] if prune else None,
+            "ms": round((time.perf_counter() - t0) * 1000, 3),
+        })
+        return rows
 
     def _execute_scan(self, plan: ScanPlan, telemetry: Dict[str, Any]) -> List[Dict[str, Any]]:
         t_key = plan.table_name.upper()
@@ -1076,6 +1147,7 @@ class GeoCoreDB:
         validated = self.catalog.normalize_and_validate_row(t_key, data, is_update=False)
         rid = self.catalog.insert_row_physical(t_key, validated)
         self._index_insert(t_key, rid, validated)
+        self._invalidate_cbo_stats(t_key)
         return rid
 
     def update_row_by_pk(self, table_name: str, pk_values: Dict[str, Any], updates: Dict[str, Any]) -> Dict[str, Any]:
@@ -1095,6 +1167,7 @@ class GeoCoreDB:
                 self._index_delete(t_key, rid, row)
                 new_rid = self.catalog.update_row_physical(t_key, rid, validated)
                 self._index_insert(t_key, new_rid, validated)
+                self._invalidate_cbo_stats(t_key)
                 return validated
         raise KeyError(f"在 {t_key} 中未找到主键 {pk_values} 对应的记录")
 
@@ -1109,8 +1182,15 @@ class GeoCoreDB:
                 self.catalog.check_delete_referential_integrity(t_key, row)
                 self.catalog.delete_row_physical(rid)
                 self._index_delete(t_key, rid, row)
+                self._invalidate_cbo_stats(t_key)
                 return True
         raise KeyError(f"在 {t_key} 中未找到主键 {pk_values} 对应的记录")
+
+    def _invalidate_cbo_stats(self, table_name: str) -> None:
+        """写入后清除该表统计，避免 CBO 使用过期基数或直方图。"""
+        cbo = getattr(self, "cbo_optimizer", None)
+        if cbo is not None:
+            cbo.stats_cache.pop(table_name.upper(), None)
 
     def get_table_rows(self, table_name: str) -> List[Dict[str, Any]]:
         t_key = table_name.upper()

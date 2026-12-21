@@ -27,6 +27,7 @@ from geocoredb.spatial.analytics import (
 from geocoredb.spatial.gis_algorithms import polygon_centroid, shoelace_area, voronoi_cells, sdo_buffer
 from geocoredb.spatial.sdo_geometry import BoundingBox, SDOGeometry
 from geocoredb.storage.catalog import IntegrityConstraintError
+from geocoredb.index.replay import capture
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("GEOCOREDB_PATH", os.path.join(ROOT_DIR, "geocore_framework.gcdb"))
@@ -145,6 +146,13 @@ def favicon():
     return Response(status_code=204)
 
 
+@app.get("/api/indexes/replay")
+def index_replay():
+    eng = get_db()
+    rows = eng.get_table_rows("S2_OPC_COMPANY")
+    return capture(rows)
+
+
 @app.get("/api/indexes")
 def get_indexes_telemetry():
     eng = get_db()
@@ -178,6 +186,7 @@ def health():
     eng = get_db()
     return {
         "status": "ok",
+        "demo": os.path.basename(DB_PATH) == "wuhan_demo.gcdb",
         "tables": len(eng.catalog.tables),
         "views": list(eng.catalog.views.keys()),
         "sequences": list(eng.catalog.sequences.keys()),
@@ -196,6 +205,8 @@ def get_catalog():
             "name": t_name,
             "domain": schema.domain,
             "primary_key": schema.primary_key,
+            "foreign_keys": [vars(fk) for fk in schema.foreign_keys],
+            "unique_constraints": [vars(uq) for uq in schema.unique_constraints],
             "row_count": pstats["row_count"],
             "page_count": pstats["page_count"],
             "columns": [

@@ -65,6 +65,12 @@ flowchart TD
 
 ## 5. 计算几何核心算法（射线法与 Andrew 单调链凸包）
 
+### 5.1 网格加速 DBSCAN 邻域查询
+
+平面欧氏距离模式用边长为 `eps` 的均匀网格作为候选索引。对每个点只检查所在格及周围 8 格，再用精确欧氏距离筛出真正邻居；邻域结果仍包含点自身。聚类扩展队列为每个点只入队一次，减少密集簇中的重复处理。平均分布下，候选检查量通常随点数近线性增长；点大量集中在少数网格时，最坏情况仍可能退化到 `O(n²)`。
+
+Haversine 球面距离及非有限坐标、非正 `eps` 使用线性邻域扫描，保留原距离与边界语义。DBSCAN 响应新增 `neighbor_search` 和 `distance_checks`，用于辨认实际路径与精确距离计算次数；当前未把未经实测的耗时作为性能结论。
+
 ```mermaid
 flowchart TD
     subgraph RC["射线法 (Ray-Casting: SDO_CONTAINS)"]
@@ -115,4 +121,4 @@ flowchart TD
 | **存储与缓冲池** | 4KB Slotted-Page、Compaction、FSM、WAL、CRC32、**LRU / Clock-Sweep / LRU-K（含 Ghost 历史）**、单文件索引页持久化与故障恢复 | `geocoredb/storage/` |
 | **索引结构（4大类）** | **B+ 树**（分裂/借位合并/根收缩/平衡批量建树）、**FNV-1a 动态散列**（自动 Rehashing）、**R-Tree**（Quadratic Split / **R\*-Tree 强制重插** / **STR 批量打包** / CondenseTree 删除 / 分支限界 KNN）、**QuadTree 四叉树** | `geocoredb/index/` |
 | **查询优化与执行** | **RBO 规则优化器**、**CBO 代价优化器**（等宽直方图 + 选择率估算 + 多表连接重排）、**火山模型流水线**（`LIMIT` 早停）、**Hash / Sort-Merge / Index-NL 三连接**、**Semi-Join 子查询去相关**、**双模式视图引擎**、**`CASE WHEN` 与 `ROW_NUMBER / RANK / DENSE_RANK` 窗口函数** | `geocoredb/query/` |
-| **计算几何与空间分析** | 射线法、MBR+跨立、鞋带面积/质心（含孔洞）、Andrew 凸包、**DE-9IM 九交矩阵**、**Minkowski 真实缓冲区**、**Haversine 球面距离**、**Douglas-Peucker 线简化**、**Morton Z-Order / Hilbert 空间填充曲线**、**Voronoi 泰森多边形**、**Bowyer-Watson Delaunay 三角剖分**、**DBSCAN 密度聚类**、**K-Means++ 选址聚类**、**Dijkstra vs A\* 最短路径** | `geocoredb/spatial/` |
+| **计算几何与空间分析** | 射线法、MBR+跨立、鞋带面积/质心（含孔洞）、Andrew 凸包、**DE-9IM 九交矩阵**、**Minkowski 真实缓冲区**、**Haversine 球面距离**、**Douglas-Peucker 线简化**、**Morton Z-Order / Hilbert 空间填充曲线**、**Voronoi 泰森多边形**、**Bowyer-Watson Delaunay 三角剖分**、**网格候选索引 + 精确距离复核的 DBSCAN**、**K-Means++ 选址聚类**、**Dijkstra vs A\* 最短路径** | `geocoredb/spatial/` |

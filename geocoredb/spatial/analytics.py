@@ -32,9 +32,40 @@ def dbscan_cluster(
     labels = [-2] * n  # -2=未访问, -1=噪声, >=0=簇编号
     cluster_id = 0
 
+    # 对平面欧氏距离构建均匀网格。eps × eps 的格子只需检查本格和周围
+    # 8 格作为候选，再以精确欧氏距离复核；边界点不会因网格划分漏检。
+    use_grid = (
+        metric != "haversine"
+        and math.isfinite(eps)
+        and eps > 0
+        and all(math.isfinite(x) and math.isfinite(y) for x, y in points)
+    )
+    grid: Dict[Tuple[int, int], List[int]] = {}
+    if use_grid:
+        for idx, (x, y) in enumerate(points):
+            cell = (math.floor(x / eps), math.floor(y / eps))
+            grid.setdefault(cell, []).append(idx)
+
+    distance_checks = 0
+
     def region_query(idx: int) -> List[int]:
+        nonlocal distance_checks
         p = points[idx]
-        return [j for j in range(n) if _dist(p, points[j], metric) <= eps]
+        if use_grid:
+            cell_x, cell_y = math.floor(p[0] / eps), math.floor(p[1] / eps)
+            candidates = []
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    candidates.extend(grid.get((cell_x + dx, cell_y + dy), ()))
+            candidates.sort()
+        else:
+            candidates = range(n)
+        neighbors = []
+        for j in candidates:
+            distance_checks += 1
+            if _dist(p, points[j], metric) <= eps:
+                neighbors.append(j)
+        return neighbors
 
     for i in range(n):
         if labels[i] != -2:
@@ -46,6 +77,7 @@ def dbscan_cluster(
 
         labels[i] = cluster_id
         queue = list(neighbors)
+        queued = set(neighbors)
         q_pos = 0
         while q_pos < len(queue):
             nb = queue[q_pos]
@@ -57,7 +89,10 @@ def dbscan_cluster(
             labels[nb] = cluster_id
             nb_neighbors = region_query(nb)
             if len(nb_neighbors) >= min_pts:
-                queue.extend(nb_neighbors)
+                for neighbor in nb_neighbors:
+                    if neighbor not in queued:
+                        queue.append(neighbor)
+                        queued.add(neighbor)
         cluster_id += 1
 
     clusters: Dict[int, List[int]] = {}
@@ -86,6 +121,8 @@ def dbscan_cluster(
         "eps": eps,
         "min_pts": min_pts,
         "metric": metric,
+        "neighbor_search": "uniform_grid" if use_grid else "linear_scan",
+        "distance_checks": distance_checks,
         "cluster_count": len(cluster_summaries),
         "noise_count": len(noise_indices),
         "labels": labels,
